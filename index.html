@@ -9173,6 +9173,22 @@ function show(title,html){
  modal.scrollTop=0
 }
 function read(key){return new Promise((ok,no)=>{const r=db.transaction('data').objectStore('data').get(key);r.onsuccess=()=>ok(r.result);r.onerror=no})}
+function importShopStock(){
+ const next=items.map(x=>({...x}));let changed=false
+ const canon=v=>String(v||'').toLowerCase().replace(/glossy|glänzend/g,'silber').replace(/titanium/g,'titan').replace(/[^a-z0-9äöü]/g,'')
+ for(const p of shopBase)for(const c of (p.choices.length?p.choices:[null])){
+  if(next.some(x=>x.shop===p.slug&&(c?x.variant===c.id:!x.variant)))continue
+  const fields=selectedFields(p,c),sku=c?.sku||p.sku||''
+  const matches=next.filter(x=>x.area===2&&!x.shop&&p.model!=null&&x.model===p.model&&['color','size','material'].every(k=>fields[k]&&canon(x[k])===canon(fields[k])))
+  const id='WC-'+p.slug+'-'+(c?.id??'single')
+  if(next.some(x=>x.id===id))continue
+  const notes=[sku,p.attrs.Motiv].filter(Boolean).join(' · ')
+  if(matches.length===1){const x=matches[0];Object.assign(x,{shop:p.slug,variant:c?.id,notes:[x.notes,notes].filter(Boolean).join(' · ')});}
+  else next.push({id,area:2,shop:p.slug,variant:c?.id,name:p.name,kind:p.category,...fields,notes,place:'',qty:null,min:0})
+  changed=true
+ }
+ return changed?next:null
+}
 async function start(){
  const r=indexedDB.open('studio-inventar-v1',1)
  r.onupgradeneeded=()=>r.result.createObjectStore('data')
@@ -9181,6 +9197,7 @@ async function start(){
  const cache=await read('wcExport20261214')
  if(cache?.rows){shopRows=cache.rows;shopStatus='Gespeichert am '+cache.stamp}
  if(!await read('catalog1')){seed();if(!await save(items))return}
+ if(!await read('shopStock20261214')){const imported=importShopStock();if(imported&&!await save(imported))return;await new Promise((ok,no)=>{const t=db.transaction('data','readwrite');t.objectStore('data').put(true,'shopStock20261214');t.oncomplete=ok;t.onabort=no})}
  render();route()}
 }
 async function save(next,events=logs){
