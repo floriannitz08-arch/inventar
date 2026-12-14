@@ -9159,7 +9159,7 @@ const photoOf=x=>x.photo??shopItemPhoto(x)??pictures[x.model]??''
 const attributes=x=>[x.size&&esc(x.size),x.color&&'Farbe '+esc(x.color),x.material&&'Material '+esc(x.material)].filter(Boolean).join(' · ')
 const product=x=>`<div class="product">${pic(x)}<div><small>${areas[x.area]} · ${x.id}</small><b>${esc(x.size)||'Größe offen'}</b><span>Farbe <strong>${esc(x.color)||'–'}</strong></span><span>Material <strong>${esc(x.material)||'–'}</strong></span><small>${esc(x.place)}</small></div></div>`
 function choose(i){shopMode=false;area=i;resetFilters()}
-function resetFilters(){$('search').value='';$('filter').selectedIndex=0;render()}
+function resetFilters(){inventoryCategory='';$('search').value='';$('filter').selectedIndex=0;render()}
 function seed(){
  const ids=new Set(items.map(x=>x.id))
  for(const [id,model,color,size,material] of variants)if(!ids.has(id))items.push({id,model,color,size,material,name:models[model],area:2,kind:'Piercing',place:'',notes:'',min:0,qty:null})
@@ -9219,17 +9219,35 @@ async function save(next,events=logs){
 const get=id=>items.find(x=>x.id===id)
 const pic=x=>photoOf(x)?`<img class="pic" referrerpolicy="no-referrer" src="${esc(photoOf(x))}" alt="Artikelfoto">`:`<div class="pic">${box}</div>`
 const norm=s=>String(s).toLowerCase().replaceAll('×','x').replaceAll('.',',').replace(/\s*x\s*/g,'x')
+let inventoryCategory=''
+const inventoryCategories=['Ball · Kugeln','Labret','Barbell · Stäbe','Curved Barbell · Gebogene Stäbe','Horse Shoe · Hufeisen','Clicker','Ring','Belly Ring · Bauchnabelpiercings','Nose Screw · Nasenspiralen','PTFE','Push-in · Aufsätze','Dermal Anchor','Pendant · Anhänger','Zubehör','Sonstige']
+function inventoryType(x){
+ const n=(x.name||'').toLowerCase(), k=(x.kind||'').toLowerCase()
+ const rules=[/ptfe/,/bauchnabel|belly/,/dermal/,/push.in|steckaufsatz|frontaufsatz|^aufsatz|^stud/,/labret/,/click|klick/,/hufeisen|horse.shoe/,/nasen|nose/,/ring/,/gebogen|curved/,/gerad|straight|barbell/,/kugel|ball/,/anhänger|pendant/,/nadeln|kochsalz|saline|needl/]
+ const indices=[9,7,11,10,1,5,4,8,6,3,2,0,12,13]
+ const i=rules.findIndex(re=>re.test(n))
+ return inventoryCategories[i<0?(k.includes('zubehör')?13:14):indices[i]]
+}
+function setInventoryCategory(i){inventoryCategory=i<0?'':inventoryCategories[i];render()}
+function categoryBar(){
+ let el=$('inventoryCategories')
+ if(!el){el=document.createElement('div');el.id='inventoryCategories';el.style.cssText='display:flex;flex-wrap:wrap;gap:8px;margin:12px 0';$('list').before(el)}
+ el.hidden=area!==2||shopMode;el.style.display=el.hidden?'none':'flex'
+ if(el.hidden)return
+ const rows=items.filter(x=>x.area===2)
+ el.innerHTML=[['Alle',-1,rows.length],...inventoryCategories.map((c,i)=>[c,i,rows.filter(x=>inventoryType(x)===c).length]).filter(x=>x[2])].map(([c,i,n])=>'<button class="'+((i<0?!inventoryCategory:inventoryCategory===c)?'selected':'')+'" onclick="setInventoryCategory('+i+')">'+esc(c)+' · '+n+'</button>').join('')
+}
 function render(){
  const counts=areas.map((a,i)=>items.filter(x=>!i||x.area===i).length)
  $('areas').innerHTML=areas.map((a,i)=>`<button aria-pressed="${area===i}" class="${i===area?'active':''}" onclick="choose(${i})">${icon(['all','ink','ring','coffee','book','user'][i])}${a}<b>${counts[i]}</b></button>`).join('')
  $('mobileArea').innerHTML=areas.map((a,i)=>`<option value="${i}" ${area===i?'selected':''}>${a} (${counts[i]})</option>`).join('')
- shopControls();if(shopMode)return renderShop()
+ shopControls();categoryBar();if(shopMode)return renderShop()
  $('heading').textContent=area?areas[area]:'Alle Artikel'
  const q=norm($('search').value.trim().split('#').pop()),f=$('filter').selectedIndex
- const list=items.filter(x=>(!area||x.area===area)&&(!f||(f===1?low(x):f===2?x.qty===0:x.qty===null))&&q.split(/\s+/).every(t=>norm([x.id,x.name,x.kind,x.color,x.material,x.size,x.place,x.notes].join(' ')).includes(t)))
+ const list=items.filter(x=>(!area||x.area===area)&&(area!==2||!inventoryCategory||inventoryType(x)===inventoryCategory)&&(!f||(f===1?low(x):f===2?x.qty===0:x.qty===null))&&q.split(/\s+/).every(t=>norm([x.id,x.name,x.kind,x.color,x.material,x.size,x.place,x.notes].join(' ')).includes(t)))
  const byModel=new Map()
  for(const x of list){
-  const k=x.model==null?x.id:JSON.stringify([x.area,x.model,x.name,x.photo??''])
+  const k=x.shop?JSON.stringify([x.area,x.shop]):x.model==null?x.id:JSON.stringify([x.area,x.model,x.name,x.photo??''])
   if(!byModel.has(k))byModel.set(k,[])
   byModel.get(k).push(x)
  }
