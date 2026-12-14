@@ -8986,13 +8986,13 @@ function renderShop(){
  $('heading').textContent='I Got Piercings'
  const words=norm($('search').value.trim()).split(/\s+/)
  const list=shopRows.map((p,i)=>[p,i]).filter(([p])=>words.every(w=>norm([p.name,p.english,p.sku,p.category,p.slug,p.choices.map(c=>c.text).join(' '),...Object.values(p.attrs),models[p.model]].join(' ')).includes(w)))
- $('summary').textContent=list.length+' Shopartikel · '+list.filter(([p])=>p.photos.length).length+' mit Shopbildern'
- $('chips').innerHTML=`<button onclick="syncShop()" ${shopBusy?'disabled':''}>${shopBusy?'Lädt …':'Live-Abgleich'}</button><small role="status">${esc(shopStatus||'WooCommerce · 14.12.2026 · Bestand separat zählen')}</small>`
+ $('summary').textContent=list.length+' Shopartikel · '+list.filter(([p])=>p.photos.length).length+' mit Bildlink'
+ $('chips').innerHTML=`<button onclick="auditPhotos()">Bilder prüfen</button><button onclick="syncShop()" ${shopBusy?'disabled':''}>${shopBusy?'Lädt …':'Live-Abgleich'}</button><small role="status">${esc(shopStatus||'WooCommerce · 14.12.2026 · Bestand separat zählen')}</small>`
  $('list').innerHTML=list.map(([p,i])=>`<article class="card"><button class="open" onclick="shopDetail(${i})">${shopPhoto(p)}<span class="info"><small>${esc(p.category)} · ${p.photos.length?p.photos.length===1?'1 Shopbild':p.photos.length+' Shopbilder':p.model!=null?'Modellbeispiel':'Bild im Shop prüfen'}</small><b>${esc(p.name)}</b><span class="line">${esc([p.attrs.Motiv,p.attrs.Material,p.attrs.Color,p.attrs.Length,p.sku].filter(Boolean).join(' · '))}</span></span><span class="stock">${esc(p.price)}</span>${icon('next')}</button></article>`).join('')||'<div class="empty">Keine passenden Shopartikel.<button onclick="resetFilters()">Suche zurücksetzen</button></div>'
 }
 function shopPhoto(p,index=0,big=false){
  const u=p.photos[index]||pictures[p.model]
- return u?`<img class="pic" loading="${big?'eager':'lazy'}" referrerpolicy="no-referrer" alt="${esc(p.name)}" src="${esc(u)}" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="nopic" hidden>Foto nicht geladen</span>`:`<div class="pic">${icon('ring')}</div>`
+ return u?`<img class="pic" loading="${big?'eager':'lazy'}" referrerpolicy="no-referrer" alt="${esc(p.name)}" src="${esc(u)}" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="nopic" hidden>Bild fehlt</span>`:`<div class="pic">${icon('ring')}</div>`
 }
 function shopDetail(i){
  const p=shopRows[i];shopSelected=p
@@ -9116,6 +9116,43 @@ async function syncShop(){
  shopRows=rows;shopStatus='Shop am '+stamp+' geprüft · Varianten laut Export'
  }catch{shopStatus='Live-Abgleich nicht möglich. Der WooCommerce-Export vom 14.12.2026 bleibt verfügbar.'}
  finally{shopBusy=false;render()}
+}
+let pictureAudit=null
+async function auditPhotos(){
+ const links=[...new Set(shopRows.flatMap(p=>p.photos).filter(safePic))]
+ const audit=pictureAudit={done:0,failed:[],links}
+ show('Bilder prüfen','<p id="auditText" role="status">Die Bilder werden geladen …</p><progress id="auditProgress" style="width:100%"></progress><div id="auditResult"></div>')
+ const label=$('auditText'),progress=$('auditProgress')
+ progress.max=links.length
+ let next=0
+ async function worker(){
+ while(next<links.length&&pictureAudit===audit&&modal.open&&label.isConnected){
+ const url=links[next++]
+ const ok=await new Promise(resolve=>{
+ const image=new Image()
+ const finish=value=>{clearTimeout(timer);image.onload=image.onerror=null;resolve(value)}
+ const timer=setTimeout(()=>finish(false),18000)
+ image.referrerPolicy='no-referrer'
+ image.onload=()=>finish(image.naturalWidth>0)
+ image.onerror=()=>finish(false)
+ image.src=url
+ })
+ if(!ok)audit.failed.push(url)
+ progress.value=++audit.done
+ label.textContent=audit.done+' von '+links.length+' geprüft · '+audit.failed.length+' nicht geladen'
+ }
+ }
+ await Promise.all(Array.from({length:5},worker))
+ if(pictureAudit!==audit||!modal.open||!label.isConnected)return
+ const failed=new Set(audit.failed)
+ const gaps=shopRows.filter(p=>p.photos.every(u=>failed.has(u)))
+ label.textContent=(links.length-failed.size)+' von '+links.length+' Bildern geladen · '+gaps.length+' Artikel ohne ladbares Bild'
+ $('auditResult').innerHTML=failed.size?`<p>Diese Dateien konnten in diesem Browser nicht geladen werden. Die Links bleiben im Katalog erhalten.</p><button class="wide green" onclick="downloadGaps()">Fehlende Bilder als Liste</button><button class="wide" onclick="auditPhotos()">Erneut prüfen</button>${audit.failed.map(url=>`<hr><b>${esc(shopRows.filter(p=>p.photos.includes(url)).map(p=>p.name).join(' · '))}</b><br><a target="_blank" rel="noopener noreferrer" href="${esc(url)}">${esc(url.split('/').slice(-2).join('/'))}</a>`).join('')}`:'<p>Alle verknüpften Fotos sind erreichbar.</p>'
+}
+function downloadGaps(){
+ const text=pictureAudit.failed.map(url=>shopRows.filter(p=>p.photos.includes(url)).map(p=>p.name).join(' · ')+'\\n'+url).join('\\n\\n')
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}))
+ a.download='Fehlende-Shopbilder.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
 }
 
 const photoOf=x=>x.photo??shopItemPhoto(x)??pictures[x.model]??'' 
