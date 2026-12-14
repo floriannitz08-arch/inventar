@@ -163,14 +163,14 @@ video{width:100%;max-height:40vh}
 #variants{display:grid;gap:8px;margin-top:12px}
 #variants button{display:flex;justify-content:space-between;text-align:left;width:100%;flex-wrap:wrap}
 #variants button b{color:var(--gold)}
-#variants small{display:block}
+#variants small{display:block;font-weight:400;font-size:13px}#variants button b{font-size:13px;max-width:92px;text-align:right}#variants button{padding:12px 10px;gap:6px}
 #variants span{flex:1}
 #variants button.active{border-color:var(--gold)}
 #variantFilters{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
-#variantFilters select{flex:1;min-width:120px;padding:9px}
+#variantFilters label{flex:1;min-width:118px;color:var(--soft);font-size:13px}#variantFilters select{padding:8px;font-size:16px}
 #panel .product{display:flex;gap:15px;align-items:center;margin-bottom:12px}
 .product .pic{width:100px;height:100px;flex:none;object-fit:contain;background:#fafafa}
-.product small{display:block;font-size:13px}
+.product small{display:block;font-size:13px}.product span{display:block;font-size:14px;color:#c5c3c0}.product strong{color:#f4f3f1;margin-left:4px}
 .product b{display:block;margin:4px 0}
 #list .unknown{color:#c7b38c;font-weight:500;font-size:13px}
 #list .stock{max-width:145px}
@@ -191,7 +191,7 @@ video{width:100%;max-height:40vh}
 <div>
 <div class="spread"><div><h1 id="heading">Inventar</h1><span id="summary" class="muted" aria-live="polite"></span></div>
 <div class="flex actions"><button onclick="scan()"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8V4h5m8 0h5v4M3 16v4h5m8 0h5v-4M7 8v8m4-8v8m3-8v8m3-8v8"/></svg>QR scannen</button><button class="green" onclick="edit()"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5v14"/></svg>Neuer Artikel</button></div></div>
-<div class="tools"><div class="search"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0Zm-2 5 6 6"/></svg><input type="search" id="search" enterkeyhint="search" aria-label="Artikel suchen" placeholder="Artikel, Nummer oder Lagerort suchen" oninput="render()"></div>
+<div class="tools"><div class="search"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0Zm-2 5 6 6"/></svg><input type="search" id="search" enterkeyhint="search" aria-label="Artikel suchen" placeholder="Name, Farbe, Maß oder Nummer" oninput="render()"></div>
 <div class="control" id="filterWrap"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h3m4 0h11M3 17h11m4 0h3M10 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0Zm8 10a2 2 0 1 1-4 0 2 2 0 1 1 4 0Z"/></svg><select id="filter" aria-label="Bestand filtern" onchange="render()"><option>Alle Bestände</option><option>Nachbestellen</option><option>Ohne Bestand</option><option>Noch nicht gezählt</option></select></div></div>
 <div id="chips"></div><section id="list"></section>
 <footer><span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12q2 0 2 2v14q0 2-2 2H6q-2 0-2-2V5q0-2 2-2M11 18h2"/></svg>Nur in diesem Browser gespeichert</span><button onclick="backup()"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15v5h16v-5M12 3v12m-5-5 5 5 5-5"/></svg>Daten sichern</button></footer>
@@ -3045,8 +3045,8 @@ let revision=0,db,items=[],area=0,stream,logs=[],groups=[],currentGroup=null
 const stock=x=>x.qty===null?'Noch nicht gezählt':x.qty+' Stück'
 const low=x=>x.qty!==null&&x.qty<=x.min
 const photoOf=x=>x.photo??pictures[x.model]??''
-const attributes=x=>[x.color,x.size,x.material].filter(Boolean).map(esc).join(' · ')
-const product=x=>`<div class="product">${pic(x)}<div><small>${areas[x.area]} · ${x.id}</small><b>${attributes(x)}</b><small>${esc(x.place)}</small></div></div>`
+const attributes=x=>[x.size&&esc(x.size),x.color&&'Farbe '+esc(x.color),x.material&&'Material '+esc(x.material)].filter(Boolean).join(' · ')
+const product=x=>`<div class="product">${pic(x)}<div><small>${areas[x.area]} · ${x.id}</small><b>${esc(x.size)||'Größe offen'}</b><span>Farbe <strong>${esc(x.color)||'–'}</strong></span><span>Material <strong>${esc(x.material)||'–'}</strong></span><small>${esc(x.place)}</small></div></div>`
 function choose(i){area=i;resetFilters()}
 function resetFilters(){$('search').value='';$('filter').selectedIndex=0;render()}
 function seed(){
@@ -3123,16 +3123,16 @@ function backButton(id){return currentGroup?.includes(id)?'<button class="plain 
 function variantList(){
  const g=currentGroup.map(get).filter(Boolean),x=g[0]
  if(!x)return modal.close()
- const filters=[['color','Alle Farben'],['material','Material'],['size','Alle Größen']].map(([key,title])=>{
+ const filters=[['color','Alle Farben'],['material','Alle'],['size','Alle Größen']].map(([key,title])=>{
  const values=[...new Set(g.map(z=>z[key]))]
- return values.length>1?`<select id="v${key}" aria-label="${title}" onchange="variantRows()"><option value="">${title}</option>${values.map(v=>`<option>${esc(v)}</option>`).join('')}</select>`:''
+ return values.length>1?`<label>${({color:'Farbe',size:'Größe',material:'Material'})[key]}<select id="v${key}" aria-label="${title}" onchange="variantRows()"><option value="">${title}</option>${values.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join('')}</select></label>`:''
  }).join('')
  show(x.name,`${pic(x)}<div id="variantFilters">${filters}</div><div id="variants"></div>`)
  variantRows()
 }
 function variantRows(){
  const g=currentGroup.map(get).filter(x=>x&&['color','material','size'].every(k=>!$('v'+k)?.value||x[k]===$('v'+k).value))
- $('variants').innerHTML=g.map(x=>`<button onclick="detail('${x.id}')"><span>${esc(x.color)||'Farbe offen'} · ${esc(x.material)}<small>${esc(x.size)||'Größe offen'} · ${x.id}</small></span><b>${stock(x)}</b>${icon('next')}</button>`).join('')||'<button onclick="variantList()">Keine Treffer · Filter zurücksetzen</button>'
+ $('variants').innerHTML=g.map(x=>`<button onclick="detail('${x.id}')"><span>${esc(x.size)||'Größe offen'}<small>Farbe ${esc(x.color)||'–'} · Material ${esc(x.material)||'–'}</small></span><b>${stock(x)}</b>${icon('next')}</button>`).join('')||'<button onclick="variantList()">Keine Treffer · Filter zurücksetzen</button>'
 }
 const field=(key,label,value='',attrs='')=>`<label>${label}<input id="${key}" value="${esc(value)}" ${attrs}></label>`
 const number='type="number" inputmode="numeric" min="0" max="9999999" required'
@@ -3195,7 +3195,7 @@ function detail(id,notice=""){
  <p>${esc(x.notes)}</p></div>
  <div class="flex"><button class="green" onclick="count('${id}')">Inventur zählen</button><button onclick="edit('${id}')">Bearbeiten</button></div><hr>
  <div class="center" id="label"><strong>${esc(x.name)}</strong><br>${areas[x.area]}<br>${attributes(x)}<br><canvas id="qr"></canvas><br>${id}</div>
- <div class="center"><p class="muted">${hosted()?'Link für diesen Browser mit lokalem Bestand.':'Enthält die Artikelnummer. In der App scannen oder suchen.'}</p><button onclick="window.print()">Etikett drucken</button></div>`)
+ <div class="center"><p class="muted">${hosted()?'Mit der Kamera öffnen. Der Bestand ist nur in diesem Browser gespeichert.':'Enthält die Artikelnummer. In der App scannen oder suchen.'}</p><button onclick="window.print()">Etikett drucken</button></div>`)
  const amount=$('amount'),apply=$('apply')
  function update(){
  const qty=amount.valueAsNumber
