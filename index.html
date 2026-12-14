@@ -180,6 +180,26 @@ video{width:100%;max-height:40vh}
 #amount{width:115px!important}
 #panel .back{color:var(--gold);font-size:14px;padding:4px 0;margin-top:-8px}
 @media(max-width:730px){#list .stock{max-width:82px}.card .info .line{font-size:12px}.card .info b{font-size:16px}.card .open svg{display:none}.card .pic svg{display:block}#chips button{padding:8px 10px}}
+
+[hidden]{display:none!important}
+#shopTabs,.strip{display:flex;gap:8px;overflow:auto}
+#shopTabs:not(:empty){margin-top:22px}
+#shopTabs button{flex:none;padding:9px 16px}
+#shopTabs .selected{color:var(--gold);background:#241e14;border-color:#967340}
+#shopTabs:not(:empty)+.tools{margin-top:12px}
+#chips{align-items:center}
+#chips small{font-size:13px}
+#gallery .pic{height:220px;background:#fafafa;object-fit:contain}
+.strip{margin:8px 0}
+.strip button{flex:none;padding:3px}
+.strip .pic{height:54px;width:54px;object-fit:contain;background:white}
+.nopic{color:var(--soft);font-size:12px}
+dl{display:grid;grid-template-columns:38% 1fr;gap:6px 12px;font-size:14px}
+dt{color:#c3b898}
+dd{margin:0}
+.wide{width:100%;margin:12px 0}
+a,summary{color:var(--gold)}
+summary{cursor:pointer}
 </style>
 <body>
 <header><nav class="wrap">
@@ -191,7 +211,7 @@ video{width:100%;max-height:40vh}
 <div>
 <div class="spread"><div><h1 id="heading">Inventar</h1><span id="summary" class="muted" aria-live="polite"></span></div>
 <div class="flex actions"><button onclick="scan()"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8V4h5m8 0h5v4M3 16v4h5m8 0h5v-4M7 8v8m4-8v8m3-8v8m3-8v8"/></svg>QR scannen</button><button class="green" onclick="edit()"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5v14"/></svg>Neuer Artikel</button></div></div>
-<div class="tools"><div class="search"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0Zm-2 5 6 6"/></svg><input type="search" id="search" enterkeyhint="search" aria-label="Artikel suchen" placeholder="Name, Farbe, Maß oder Nummer" oninput="render()"></div>
+<div id="shopTabs"></div><div class="tools"><div class="search"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0Zm-2 5 6 6"/></svg><input type="search" id="search" enterkeyhint="search" aria-label="Artikel suchen" placeholder="Name, Farbe, Maß oder Nummer" oninput="render()"></div>
 <div class="control" id="filterWrap"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h3m4 0h11M3 17h11m4 0h3M10 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0Zm8 10a2 2 0 1 1-4 0 2 2 0 1 1 4 0Z"/></svg><select id="filter" aria-label="Bestand filtern" onchange="render()"><option>Alle Bestände</option><option>Nachbestellen</option><option>Ohne Bestand</option><option>Noch nicht gezählt</option></select></div></div>
 <div id="chips"></div><section id="list"></section>
 <footer><span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12q2 0 2 2v14q0 2-2 2H6q-2 0-2-2V5q0-2 2-2M11 18h2"/></svg>Nur in diesem Browser gespeichert</span><button onclick="backup()"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15v5h16v-5M12 3v12m-5-5 5 5 5-5"/></svg>Daten sichern</button></footer>
@@ -3044,10 +3064,1587 @@ const icon=key=>`<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke=
 let revision=0,db,items=[],area=0,stream,logs=[],groups=[],currentGroup=null
 const stock=x=>x.qty===null?'Noch nicht gezählt':x.qty+' Stück'
 const low=x=>x.qty!==null&&x.qty<=x.min
-const photoOf=x=>x.photo??pictures[x.model]??''
+const shopBase=[
+ {
+  "slug": "ball",
+  "name": "Ball",
+  "sku": "Ball-01--08 - 17--19",
+  "category": "Loose Parts",
+  "price": "0,96 € – 2,39 €",
+  "attrs": {
+   "Weight": "10 g",
+   "Color": "Glossy, Gold",
+   "Material": "Surgical Steel/Gold Color, Surgical Steel",
+   "Wire thickness": "1,2mm, 1,6mm",
+   "Ball size": "3mm, 4mm, 5mm, 6mm, 8mm",
+   "Closure type": "Internal thread",
+   "Number of units": "1 piece."
+  },
+  "photos": [
+   "https://imagedelivery.net/XK6OC_7kSb9DWPV1V7mjQA/4238cbd3-6b8a-4e3a-3313-27ae47b54700/public",
+   "https://imagedelivery.net/XK6OC_7kSb9DWPV1V7mjQA/04bad595-ffcc-46e9-e4cb-a6afcb229d00/public"
+  ],
+  "model": 0
+ },
+ {
+  "slug": "ball-ring",
+  "name": "Ball ring",
+  "sku": "ring34 - ring35",
+  "category": "Ring",
+  "price": "3,89 €",
+  "attrs": {
+   "Color": "Glossy",
+   "Material": "Titanium",
+   "Diameter": "8mm, 10mm",
+   "Wire thickness": "1,2mm",
+   "Closure type": "Push-In",
+   "Product Type": "Ring",
+   "Ball size": "3mm",
+   "Piercing Location": "Anti-tragus, Conch, Daith, Earlobe, Helix, Nipple, Nose wing, Rook, Septum, Tragus",
+   "Location": "Ear, Intimate, Lip, Navel, Nipple, Nose",
+   "Number of units": "1 piece."
+  },
+  "photos": []
+ },
+ {
+  "slug": "ball-with-stone",
+  "name": "Ball with stone",
+  "sku": "Ball-24--34",
+  "category": "Loose Parts",
+  "price": "1,13 €",
+  "attrs": {
+   "Weight": "10 g",
+   "Color": "Glossy, Gold",
+   "Material": "Surgical Steel/Gold Color, Surgical Steel",
+   "Wire thickness": "1,2mm",
+   "Ball size": "3mm, 4mm, 5mm",
+   "Ball Stone Color": "Aqua Blue, Clear, Clear Gold, Green, Pink, Purple, Red, Yellow",
+   "Product Type": "Ball",
+   "Closure type": "Internal thread",
+   "Stone type": "Akryl",
+   "Number of units": "1 piece."
+  },
+  "photos": [
+   "https://imagedelivery.net/XK6OC_7kSb9DWPV1V7mjQA/c97a9f6d-a5af-408c-94b1-80e5a9229c00/public",
+   "https://imagedelivery.net/XK6OC_7kSb9DWPV1V7mjQA/59856d5d-3848-47a0-9de9-433e31bae300/public",
+   "https://imagedelivery.net/XK6OC_7kSb9DWPV1V7mjQA/d28ad065-19d5-4ab1-76ef-465179ecbe00/public",
+   "https://imagedelivery.net/XK6OC_7kSb9DWPV1V7mjQA/6a2eb167-4b3f-4d18-a05a-34df0d90f900/public",
+   "https://imagedelivery.net/XK6OC_7kSb9DWPV1V7mjQA/2ff4cfa8-fe31-4296-8e7f-42a384397400/public",
+   "https://imagedelivery.net/XK6OC_7kSb9DWPV1V7mjQA/23837a1d-29b7-4b84-eb38-f631e876b100/public",
+   "https://imagedelivery.net/XK6OC_7kSb9DWPV1V7mjQA/9875df31-a4bf-4269-9f45-a9a5ffcfe800/public",
+   "https://imagedelivery.net/XK6OC_7kSb9DWPV1V7mjQA/241ac0ab-2117-4f7f-8c6b-de145cdae000/public"
+  ],
+  "model": 1
+ },
+ {
+  "slug": "belly-ring-with-bottom-piece-01",
+  "name": "Belly ring with bottom piece 01",
+  "sku": "Belly-33--34",
+  "category": "Curved Bar",
+  "price": "15,38 €",
+  "attrs": {
+   "Weight": "10 g",
+   "Color": "Glossy, Gold",
+   "Material": "Surgical Steel/Gold Color, Surgical Steel",
+   "Wire thickness": "1,6mm",
+   "Length": "10mm",
+   "Product Type": "Belly ring with bottom piece",
+   "Stone type": "Kubisk zirkonia",
+   "Is the jewelry plated": "Gold Color",
+   "Closure type": "External thread, Internal thread",
+   "Piercing Location": "Navel",
+   "Location": "Navel",
+   "Number of units": "1 piece."
+  },
+  "photos": [
+   "https://imagedelivery.net/XK6OC_7kSb9DWPV1V7mjQA/623b4dc1-c5e3-4d0a-1651-c2495ffe3000/public",
+   "https://imagedelivery.net/XK6OC_7kSb9DWPV1V7mjQA/cf714933-09d4-4f5d-7ff7-12a846cfca00/public"
+  ]
+ },
+ {
+  "slug": "belly-ring-with-bottom-piece-02",
+  "name": "Belly ring with bottom piece 02",
+  "sku": "Belly-35--36",
+  "category": "Curved Bar",
+  "price": "22,23 €",
+  "attrs": {
+   "Weight": "10 g",
+   "Color": "Glossy, Gold",
+   "Material": "Surgical Steel/Gold Color, Surgical Steel",
+   "Wire thickness": "1,6mm",
+   "Length": "10mm",
+   "Product Type": "Belly ring with bottom piece",
+   "Ball Stone Color": "Clear",
+   "Stone type": "Kubisk zirkonia",
+   "Closure type": "External thread, Internal thread",
+   "Is the jewelry plated": "Gold Color",
+   "Is the jewelry glued": "No",
+   "Piercing Location": "Navel",
+   "Location": "Navel",
+   "Number of units": "1 piece."
+  },
+  "photos": []
+ },
+ {
+  "slug": "belly-ring-with-bottom-piece-03",
+  "name": "Belly ring with bottom piece 03",
+  "sku": "Belly-37--38",
+  "category": "Curved Bar",
+  "price": "22,23 €",
+  "attrs": {
+   "Weight": "10 g",
+   "Color": "Glossy, Gold",
+   "Material": "Surgical Steel/Gold Color, Surgical Steel",
+   "Wire thickness": "1,6mm",
+   "Length": "10mm",
+   "Product Type": "Belly ring with bottom piece",
+   "Ball Stone Color": "Clear",
+   "Stone type": "Kubisk zirkonia",
+   "Closure type": "External thread, Internal thread",
+   "Is the jewelry plated": "Gold Color",
+   "Is the jewelry glued": "No",
+   "Piercing Location": "Navel",
+   "Location": "Navel",
+   "Number of units": "1 piece."
+  },
+  "photos": []
+ },
+ {
+  "slug": "belly-ring-with-bottom-piece-04",
+  "name": "Belly ring with bottom piece 04",
+  "sku": "",
+  "category": "Curved Bar",
+  "price": "22,23 €",
+  "attrs": {
+   "Color": "Glossy, Gold"
+  },
+  "photos": []
+ },
+ {
+  "slug": "belly-ring-with-bottom-piece-05",
+  "name": "Belly ring with bottom piece 05",
+  "sku": "Belly-41--42",
+  "category": "Curved Bar",
+  "price": "22,23 €",
+  "attrs": {
+   "Weight": "10 g",
+   "Color": "Glossy, Gold",
+   "Material": "Surgical Steel/Gold Color, Surgical Steel",
+   "Wire thickness": "1,6mm",
+   "Length": "10mm",
+   "Product Type": "Belly ring with bottom piece",
+   "Ball Stone Color": "Clear",
+   "Stone type": "Kubisk zirkonia",
+   "Closure type": "External thread, Internal thread",
+   "Is the jewelry plated": "Gold Color",
+   "Is the jewelry glued": "No",
+   "Piercing Location": "Navel",
+   "Location": "Navel",
+   "Number of units": "1 piece."
+  },
+  "photos": []
+ },
+ {
+  "slug": "belly-ring-with-bottom-piece-06",
+  "name": "Belly ring with bottom piece 06",
+  "sku": "Belly-43--44",
+  "category": "Curved Bar",
+  "price": "22,23 €",
+  "attrs": {
+   "Weight": "10 g",
+   "Color": "Glossy, Gold",
+   "Material": "Surgical Steel/Gold Color, Surgical Steel",
+   "Wire thickness": "1,6mm",
+   "Length": "10mm",
+   "Product Type": "Belly ring with bottom piece",
+   "Ball Stone Color": "Clear",
+   "Stone type": "Kubisk zirkonia",
+   "Closure type": "External thread, Internal thread",
+   "Is the jewelry plated": "Gold Color",
+   "Is the jewelry glued": "No",
+   "Piercing Location": "Navel",
+   "Location": "Navel",
+   "Number of units": "1 piece."
+  },
+  "photos": []
+ },
+ {
+  "slug": "belly-ring-with-bottom-piece-07",
+  "name": "Belly ring with bottom piece 07",
+  "sku": "Belly-45--46",
+  "category": "Curved Bar",
+  "price": "21,32 €",
+  "attrs": {
+   "Weight": "10 g",
+   "Color": "Glossy, Gold",
+   "Material": "Surgical Steel/Gold Color, Surgical Steel",
+   "Wire thickness": "1,6mm",
+   "Length": "10mm",
+   "Product Type": "Belly ring with bottom piece",
+   "Ball Stone Color": "Clear",
+   "Stone type": "Kubisk zirkonia",
+   "Closure type": "External thread, Internal thread",
+   "Is the jewelry plated": "Gold Color",
+   "Is the jewelry glued": "No",
+   "Piercing Location": "Navel",
+   "Location": "Navel",
+   "Number of units": "1 piece."
+  },
+  "photos": [
+   "https://imagedelivery.net/XK6OC_7kSb9DWPV1V7mjQA/b2de23b0-bacc-4063-d526-d2de40866700/public",
+   "https://imagedelivery.net/XK6OC_7kSb9DWPV1V7mjQA/f87980bc-24c4-448a-abfd-89746658e100/public"
+  ]
+ },
+ {
+  "slug": "belly-ring-with-bottom-piece-08",
+  "name": "Belly ring with bottom piece 08",
+  "sku": "Belly-47--48",
+  "category": "Curved Bar",
+  "price": "22,23 €",
+  "attrs": {
+   "Weight": "10 g",
+   "Color": "Glossy, Gold",
+   "Material": "Surgical Steel/Gold Color, Surgical Steel",
+   "Wire thickness": "1,6mm",
+   "Length": "10mm",
+   "Product Type": "Belly ring with bottom piece",
+   "Ball Stone Color": "Clear",
+   "Stone type": "Kubisk zirkonia",
+   "Closure type": "External thread, Internal thread",
+   "Is the jewelry plated": "Gold Color",
+   "Is the jewelry glued": "No",
+   "Piercing Location": "Navel",
+   "Location": "Navel",
+   "Number of units": "1 piece."
+  },
+  "photos": [
+   "https://imagedelivery.net/XK6OC_7kSb9DWPV1V7mjQA/cff142bc-a110-4435-4a93-14dcfcaff200/public",
+   "https://imagedelivery.net/XK6OC_7kSb9DWPV1V7mjQA/a4ae11dc-cd81-4c46-69d1-70c6ee12cf00/public"
+  ]
+ },
+ {
+  "slug": "belly-ring-with-bottom-piece-09",
+  "name": "Belly ring with bottom piece 09",
+  "sku": "Belly-49--50",
+  "category": "Curved Bar",
+  "price": "22,23 €",
+  "attrs": {
+   "Weight": "10 g",
+   "Color": "Glossy, Gold",
+   "Material": "Surgical Steel/Gold Color, Surgical Steel",
+   "Wire thickness": "1,6mm",
+   "Length": "10mm",
+   "Product Type": "Belly ring with bottom piece",
+   "Ball Stone Color": "Clear",
+   "Stone type": "Kubisk zirkonia",
+   "Closure type": "External thread, Internal thread",
+   "Is the jewelry plated": "Gold Color",
+   "Is the jewelry glued": "No",
+   "Piercing Location": "Navel",
+   "Location": "Navel",
+   "Number of units": "1 piece."
+  },
+  "photos": [
+   "https://imagedelivery.net/XK6OC_7kSb9DWPV1V7mjQA/20e4ba16-e360-4478-fe12-bc5185191b00/public",
+   "https://imagedelivery.net/XK6OC_7kSb9DWPV1V7mjQA/28194533-7761-4170-1e26-0fc3dd548900/public"
+  ]
+ },
+ {
+  "slug": "belly-ring-with-bottom-piece-10",
+  "name": "Belly ring with bottom piece 10",
+  "sku": "",
+  "category": "Curved Bar",
+  "price": "22,23 €",
+  "attrs": {
+   "Color": "Glossy, Gold"
+  },
+  "photos": []
+ },
+ {
+  "slug": "belly-ring-with-bottom-piece-11",
+  "name": "Belly ring with bottom piece 11",
+  "sku": "Belly-53--54",
+  "category": "Curved Bar",
+  "price": "22,23 €",
+  "attrs": {
+   "Weight": "10 g",
+   "Color": "Glossy, Gold",
+   "Material": "Surgical Steel / 1-2mm Real gold plated, Surgical Steel",
+   "Wire thickness": "1,6mm",
+   "Length": "10mm",
+   "Product Type": "Belly ring with bottom piece",
+   "Ball Stone Color": "Clear",
+   "Stone type": "Kubisk zirkonia",
+   "Closure type": "External thread, Internal thread",
+   "Is the jewelry plated": "1-2mm Real gold plated",
+   "Is the jewelry glued": "No",
+   "Piercing Location": "Navel",
+   "Location": "Intimate, Navel",
+   "Number of units": "1 piece."
+  },
+  "photos": []
+ },
+ {
+  "slug": "belly-ring-with-bottom-piece-12",
+  "name": "Belly ring with bottom piece 12",
+  "sku": "Belly--55",
+  "category": "Curved Bar",
+  "price": "26,43 €",
+  "attrs": {
+   "Weight": "10 g",
+   "Color": "Gold",
+   "Material": "Surgical Steel / 1-2mm Real gold plated, Surgical Steel",
+   "Wire thickness": "1,6mm",
+   "Length": "10mm",
+   "Product Type": "Belly ring with bottom piece",
+   "Ball Stone Color": "Clear",
+   "Stone type": "Kubisk zirkonia",
+   "Closure type": "External thread, Internal thread",
+   "Is the jewelry plated": "1-2mm Real gold plated",
+   "Is the jewelry glued": "No",
+   "Piercing Location": "Navel",
+   "Location": "Navel",
+   "Number of units": "1 piece."
+  },
+  "photos": [
+   "https://imagedelivery.net/XK6OC_7kSb9DWPV1V7mjQA/969f25ec-5a97-47af-33cd-d37e8fc2aa00/public"
+  ]
+ },
+ {
+  "slug": "belly-ring-with-bottom-piece-13",
+  "name": "Belly ring with bottom piece 13",
+  "sku": "Belly--56",
+  "category": "Curved Bar",
+  "price": "26,43 €",
+  "attrs": {
+   "Weight": "10 g",
+   "Color": "Glossy",
+   "Material": "Surgical Steel ekstra plated",
+   "Wire thickness": "1,6mm",
+   "Length": "10mm",
+   "Product Type": "Belly ring with bottom piece",
+   "Ball Stone Color": "Clear",
+   "Stone type": "Kubisk zirkonia",
+   "Closure type": "External thread, Internal thread",
+   "Is the jewelry plated": "Gold Color",
+   "Is the jewelry glued": "No",
+   "Piercing Location": "Navel",
+   "Location": "Navel",
+   "Number of units": "1 piece."
+  },
+  "photos": []
+ },
+ {
+  "slug": "belly-ring-with-bottom-piece-14",
+  "name": "Belly ring with bottom piece 14",
+  "sku": "",
+  "category": "Curved Bar",
+  "price": "26,43 €",
+  "attrs": {},
+  "photos": []
+ },
+ {
+  "slug": "belly-ring-with-bottom-piece-15",
+  "name": "Belly ring with bottom piece 15",
+  "sku": "Belly--58",
+  "category": "Curved Bar",
+  "price": "26,43 €",
+  "attrs": {
+   "Weight": "10 g",
+   "Color": "Gold",
+   "Material": "Surgical Steel / 1-2mm Real gold plated",
+   "Wire thickness": "1,6mm",
+   "Length": "10mm",
+   "Product Type": "Belly ring with bottom piece",
+   "Ball Stone Color": "Clear",
+   "Stone type": "Kubisk zirkonia",
+   "Closure type": "External thread, Internal thread",
+   "Is the jewelry plated": "1-2mm Real gold plated",
+   "Is the jewelry glued": "No",
+   "Piercing Location": "Navel",
+   "Location": "Navel",
+   "Number of units": "1 piece."
+  },
+  "photos": []
+ },
+ {
+  "slug": "belly-ring-with-bottom-piece-16",
+  "name": "Belly ring with bottom piece 16",
+  "sku": "",
+  "category": "Curved Bar",
+  "price": "25,03 €",
+  "attrs": {},
+  "photos": []
+ },
+ {
+  "slug": "belly-ring-with-bottom-piece-17",
+  "name": "Belly ring with bottom piece 17",
+  "sku": "Belly--60",
+  "category": "Curved Bar",
+  "price": "23,63 €",
+  "attrs": {
+   "Weight": "10 g",
+   "Color": "Glossy",
+   "Material": "Surgical Steel ekstra plated",
+   "Wire thickness": "1,6mm",
+   "Length": "10mm",
+   "Product Type": "Belly ring with bottom piece",
+   "Ball Stone Color": "Clear",
+   "Stone type": "Kubisk zirkonia",
+   "Closure type": "External thread, Internal thread",
+   "Is the jewelry glued": "No",
+   "Piercing Location": "Navel",
+   "Location": "Navel",
+   "Number of units": "1 piece."
+  },
+  "photos": []
+ },
+ {
+  "slug": "belly-ring-with-bottom-piece-18",
+  "name": "Belly ring with bottom piece 18",
+  "sku": "Belly--61",
+  "category": "Curved Bar",
+  "price": "29,36 €",
+  "attrs": {
+   "Weight": "10 g",
+   "Color": "Gold",
+   "Material": "Surgical Steel / 1-2mm Real gold plated",
+   "Wire thickness": "1,6mm",
+   "Length": "10mm",
+   "Product Type": "Belly ring with bottom piece",
+   "Ball Stone Color": "Clear",
+   "Stone type": "Kubisk zirkonia",
+   "Closure type": "External thread, Internal thread",
+   "Is the jewelry plated": "Gold Color",
+   "Is the jewelry glued": "No",
+   "Piercing Location": "Navel",
+   "Location": "Navel",
+   "Number of units": "1 piece."
+  },
+  "photos": []
+ },
+ {
+  "slug": "belly-ring-with-bottom-piece-19",
+  "name": "Belly ring with bottom piece 19",
+  "sku": "Belly--62",
+  "category": "Curved Bar",
+  "price": "29,36 €",
+  "attrs": {
+   "Weight": "10 g",
+   "Color": "Gold",
+   "Material": "Surgical Steel / 1-2mm Real gold plated",
+   "Wire thickness": "1,6mm",
+   "Length": "10mm",
+   "Product Type": "Belly ring with bottom piece",
+   "Ball Stone Color": "Clear",
+   "Stone type": "Kubisk zirkonia",
+   "Closure type": "External thread, Internal thread",
+   "Is the jewelry plated": "Gold Color",
+   "Is the jewelry glued": "No",
+   "Piercing Location": "Navel",
+   "Location": "Navel",
+   "Number of units": "1 piece."
+  },
+  "photos": []
+ },
+ {
+  "slug": "belly-ring-with-bottom-piece-20",
+  "name": "Belly ring with bottom piece 20",
+  "sku": "Belly--63",
+  "category": "Curved Bar",
+  "price": "23,63 €",
+  "attrs": {
+   "Weight": "10 g",
+   "Color": "Gold",
+   "Material": "Surgical Steel / 1-2mm Real gold plated",
+   "Wire thickness": "1,6mm",
+   "Length": "10mm",
+   "Product Type": "Belly ring with bottom piece",
+   "Ball Stone Color": "Clear",
+   "Stone type": "Kubisk zirkonia",
+   "Closure type": "External thread, Internal thread",
+   "Is the jewelry plated": "Gold Color",
+   "Is the jewelry glued": "No",
+   "Piercing Location": "Navel",
+   "Location": "Navel",
+   "Number of units": "1 piece."
+  },
+  "photos": []
+ },
+ {
+  "slug": "belly-ring-with-bottom-piece-21",
+  "name": "Belly ring with bottom piece 21",
+  "sku": "",
+  "category": "Curved Bar",
+  "price": "26,43 €",
+  "attrs": {},
+  "photos": []
+ },
+ {
+  "slug": "belly-ring-with-bottom-piece-22",
+  "name": "Belly ring with bottom piece 22",
+  "sku": "Belly--65",
+  "category": "Curved Bar",
+  "price": "25,03 €",
+  "attrs": {
+   "Weight": "10 g",
+   "Color": "Gold",
+   "Material": "Surgical Steel / 1-2mm Real gold plated",
+   "Wire thickness": "1,6mm",
+   "Length": "10mm",
+   "Product Type": "Belly ring with bottom piece",
+   "Ball Stone Color": "Clear",
+   "Stone type": "Kubisk zirkonia",
+   "Closure type": "External thread, Internal thread",
+   "Is the jewelry plated": "Gold Color",
+   "Is the jewelry glued": "No",
+   "Piercing Location": "Navel",
+   "Location": "Navel",
+   "Number of units": "1 piece."
+  },
+  "photos": []
+ },
+ {
+  "slug": "belly-ring-with-bottom-piece-23",
+  "name": "Belly ring with bottom piece 23",
+  "sku": "",
+  "category": "Curved Bar",
+  "price": "26,43 €",
+  "attrs": {},
+  "photos": []
+ },
+ {
+  "slug": "belly-ring-with-bottom-piece-24",
+  "name": "Belly ring with bottom piece 24",
+  "sku": "",
+  "category": "Curved Bar",
+  "price": "25,03 €",
+  "attrs": {},
+  "photos": []
+ },
+ {
+  "slug": "belly-ring-with-bottom-piece-25",
+  "name": "Belly ring with bottom piece 25",
+  "sku": "",
+  "category": "Curved Bar",
+  "price": "25,03 €",
+  "attrs": {},
+  "photos": []
+ },
+ {
+  "slug": "belly-ring-with-stone",
+  "name": "Belly ring with stone",
+  "sku": "Belly-01--32",
+  "category": "Curved Bar",
+  "price": "6,54 €",
+  "attrs": {
+   "Weight": "10 g",
+   "Color": "Glossy, Gold",
+   "Material": "Surgical Steel/Gold Color, Surgical Steel",
+   "Wire thickness": "1,6mm",
+   "Length": "6mm, 8mm, 10mm, 12mm",
+   "Belly Ring Stone Color": "Clear, Pink, Green, Red, Aqua Blue, Yellow, Purple, Clear Gold",
+   "Closure type": "External thread, Internal thread",
+   "Stone type": "Kubisk zirkonia",
+   "Is the jewelry glued": "Yes",
+   "Piercing Location": "Navel",
+   "Location": "Navel",
+   "Number of units": "1 piece."
+  },
+  "photos": [
+   "https://imagedelivery.net/XK6OC_7kSb9DWPV1V7mjQA/5925ea71-5ef9-4970-f520-5485c93bb200/public",
+   "https://imagedelivery.net/XK6OC_7kSb9DWPV1V7mjQA/5a53c9c7-0032-4a94-5b56-37ef68914300/public",
+   "https://imagedelivery.net/XK6OC_7kSb9DWPV1V7mjQA/75e03f87-26fa-4f62-e120-a238578bac00/public",
+   "https://imagedelivery.net/XK6OC_7kSb9DWPV1V7mjQA/2dd6c7d2-62d7-48a9-e89d-956ea244a700/public",
+   "https://imagedelivery.net/XK6OC_7kSb9DWPV1V7mjQA/f6b9a8d5-0383-49c2-3a8f-ee171bb78900/public",
+   "https://imagedelivery.net/XK6OC_7kSb9DWPV1V7mjQA/02827fba-809d-4b20-430d-079a985f3a00/public",
+   "https://imagedelivery.net/XK6OC_7kSb9DWPV1V7mjQA/5e31b47a-aab7-43cc-05b1-c50e0a8e1200/public",
+   "https://imagedelivery.net/XK6OC_7kSb9DWPV1V7mjQA/3c540589-3f76-4c52-b9bc-f27534ea3b00/public"
+  ],
+  "model": 6
+ },
+ {
+  "slug": "click-ring",
+  "name": "Click ring",
+  "sku": "Ring-01---06",
+  "category": "Ring",
+  "price": "9,36 € – 10,29 €",
+  "attrs": {
+   "Weight": "10 g",
+   "Color": "Glossy, Gold",
+   "Material": "Surgical Steel/Gold Color, Surgical Steel",
+   "Diameter": "6mm, 8mm, 10mm",
+   "Wire thickness": "1,2mm",
+   "Closure type": "Gravity",
+   "Product Type": "Click ring",
+   "Is the jewelry plated": "Gold Color",
+   "Piercing Location": "Angelbite, Anti-tragus, Clitoral foreskin, Conch, Daith, Earlobe, Forward helix, Frenum, Hafada, Helix, Labia, Lorum, Lower labret, Navel, Nipple, Nose wing, Prins Albert, Rook, Septum, Snakebite, Snug, Spiderbite, Stretching, Tragus",
+   "Location": "Ear, Intimate, Lip, Nipple, Nose",
+   "Number of units": "1 piece."
+  },
+  "photos": [],
+  "model": 11
+ },
+ {
+  "slug": "click-ring-with-stone",
+  "name": "Click ring with stone",
+  "sku": "Ring-13--16",
+  "category": "Ring",
+  "price": "20,69 €",
+  "attrs": {
+   "Weight": "10 g",
+   "Color": "Glossy, Gold",
+   "Material": "Surgical Steel/Gold Color, Surgical Steel",
+   "Diameter": "8mm, 10mm",
+   "Wire thickness": "1,2mm",
+   "Product Type": "Click ring",
+   "Stone type": "Kubisk zirkonia",
+   "Closure type": "Gravity",
+   "Piercing Location": "Angelbite, Anti-tragus, Clitoral foreskin, Conch, Daith, Earlobe, Forward helix, Frenum, Hafada, Helix, Labia, Lorum, Lower labret, Navel, Nose wing, Rook, Septum, Snakebite, Snug, Spiderbite, Tragus",
+   "Location": "Ear, Intimate, Lip, Nipple, Nose",
+   "Number of units": "1 piece."
+  },
+  "photos": [],
+  "model": 12
+ },
+ {
+  "slug": "curved-bar",
+  "name": "Curved bar",
+  "sku": "Curved-01--16",
+  "category": "Loose Parts",
+  "price": "1,51 €",
+  "attrs": {
+   "Weight": "10 g",
+   "Color": "Glossy, Gold",
+   "Material": "Surgical Steel/Gold Color, Surgical Steel",
+   "Wire thickness": "1,2mm, 1,6mm",
+   "Length": "6mm, 8mm, 10mm, 12mm, 14mm, 16mm",
+   "Closure type": "External thread",
+   "Product Type": "Curved bar",
+   "Number of units": "1 piece."
+  },
+  "photos": [],
+  "model": 4
+ },
+ {
+  "slug": "dermal-anchor-base-plate",
+  "name": "Dermal Anchor Base Plate",
+  "sku": "dermal01",
+  "category": "Loose Parts",
+  "price": "13,27 €",
+  "attrs": {
+   "Color": "Glossy",
+   "Material": "Titanium",
+   "Wire thickness": "1,2mm"
+  },
+  "photos": []
+ },
+ {
+  "slug": "dermal-anchor-top",
+  "name": "Dermal Anchor Top",
+  "sku": "dermal02-dermal05",
+  "category": "Loose Parts",
+  "price": "13,27 €",
+  "attrs": {
+   "Ball Stone Color": "Aqua Blue, Clear, Pink, Purple",
+   "Wire thickness": "1,2mm",
+   "Material": "Titanium",
+   "Stone size": "4 mm"
+  },
+  "photos": []
+ },
+ {
+  "slug": "flexible-ptfe-curved-barbell-with-balls",
+  "name": "Flexible PTFE Curved Barbell with Balls",
+  "sku": "PTFE-10",
+  "category": "Curved Bar / PTFE",
+  "price": "3,30 €",
+  "attrs": {
+   "Weight": "10 g",
+   "Ball size": "3mm",
+   "Length": "8mm",
+   "Material": "PTFE"
+  },
+  "photos": []
+ },
+ {
+  "slug": "horse-shoe",
+  "name": "Horse Shoe",
+  "sku": "Horse-01--05",
+  "category": "Loose Parts",
+  "price": "1,76 €",
+  "attrs": {
+   "Weight": "10 g",
+   "Color": "Glossy",
+   "Material": "Surgical Steel",
+   "Wire thickness": "1,2mm, 1,6mm",
+   "Length": "6mm, 8mm, 10mm, 12mm, 14mm",
+   "Closure type": "External thread",
+   "Product Type": "Horseshoe",
+   "Number of units": "1 piece."
+  },
+  "photos": [],
+  "model": 5
+ },
+ {
+  "slug": "labret",
+  "name": "Labret",
+  "sku": "Labret-01--11",
+  "category": "Labret / Loose Parts",
+  "price": "1,69 € – 1,96 €",
+  "attrs": {
+   "Weight": "10 g",
+   "Color": "Glossy, Gold",
+   "Material": "Surgical Steel/Gold Color, Surgical Steel",
+   "Wire thickness": "1,2mm, 1,6mm",
+   "Length": "4mm, 6mm, 8mm, 10mm, 12mm",
+   "Product Type": "Labret",
+   "Closure type": "External thread",
+   "Number of units": "1 piece."
+  },
+  "photos": [
+   "https://imagedelivery.net/XK6OC_7kSb9DWPV1V7mjQA/ffdcae7f-342a-4ac2-8a11-56652407d300/public",
+   "https://imagedelivery.net/XK6OC_7kSb9DWPV1V7mjQA/b6637697-7015-4155-e17f-847f84916a00/public"
+  ],
+  "model": 2
+ },
+ {
+  "slug": "labret-piercing-with-charm-8",
+  "name": "Labret Piercing with Charm 8",
+  "sku": "Labret-40",
+  "category": "Labret / Loose Parts",
+  "price": "15,36 €",
+  "attrs": {
+   "Color": "Gold, Titanium",
+   "Length": "6mm",
+   "Wire thickness": "1,2 mm",
+   "Material": "Titanium, Gold"
+  },
+  "photos": [
+   "https://igotpiercings.com/wp-content/uploads/2026/09/piercing_09-100x100.png",
+   "https://igotpiercings.com/wp-content/uploads/2026/09/piercing_09-1-100x100.png"
+  ]
+ },
+ {
+  "slug": "labret-piercing-with-charm-13",
+  "name": "Labret Piercing with Charm 13",
+  "sku": "",
+  "category": "Labret / Loose Parts",
+  "price": "15,36 €",
+  "attrs": {
+   "Color": "Gold, Titanium",
+   "Length": "6mm",
+   "Wire thickness": "1,2 mm",
+   "Material": "Titanium, Gold"
+  },
+  "photos": [
+   "https://igotpiercings.com/wp-content/uploads/2026/09/piercing_15-100x100.png",
+   "https://igotpiercings.com/wp-content/uploads/2026/09/piercing_15-1-100x100.png"
+  ]
+ },
+ {
+  "slug": "labret-piercing-with-charm-2",
+  "name": "Labret Piercing with Charm 2",
+  "sku": "",
+  "category": "Labret / Loose Parts",
+  "price": "15,36 €",
+  "attrs": {
+   "Color": "Gold, Titanium",
+   "Length": "6mm",
+   "Wire thickness": "1,2 mm",
+   "Material": "Titanium, Gold"
+  },
+  "photos": [
+   "https://igotpiercings.com/wp-content/uploads/2026/09/piercing_01-100x100.png",
+   "https://igotpiercings.com/wp-content/uploads/2026/09/piercing_01-1-100x100.png"
+  ]
+ },
+ {
+  "slug": "nose-screw",
+  "name": "Nose Screw",
+  "sku": "Nose-01--02",
+  "category": "Nose Screw",
+  "price": "6,39 €",
+  "attrs": {
+   "Weight": "0,01 g",
+   "Color": "Glossy, Gold",
+   "Material": "Surgical Steel/Gold Color, Surgical Steel",
+   "Wire thickness": "1,0mm",
+   "Length": "6mm",
+   "Closure type": "Gravity",
+   "Product Type": "Nose screw",
+   "Is the jewelry plated": "Gold Color",
+   "Piercing Location": "Conch, Nose wing",
+   "Location": "Nose",
+   "Number of units": "1 piece."
+  },
+  "photos": [
+   "https://imagedelivery.net/XK6OC_7kSb9DWPV1V7mjQA/79cc6b4f-888d-43e4-5d35-20900fd5ed00/public",
+   "https://imagedelivery.net/XK6OC_7kSb9DWPV1V7mjQA/82272b21-7edd-46a4-4ff9-6241c7267500/public"
+  ],
+  "model": 9
+ },
+ {
+  "slug": "ptfe-nose-screw",
+  "name": "PTFE Nose Screw",
+  "sku": "",
+  "category": "Nose Screw / PTFE",
+  "price": "3,43 €",
+  "attrs": {
+   "Weight": "10 g",
+   "Material": "PTFE"
+  },
+  "photos": [
+   "https://imagedelivery.net/XK6OC_7kSb9DWPV1V7mjQA/74a4bd84-33ce-4919-76e1-aa6b06813100/public"
+  ]
+ },
+ {
+  "slug": "titanium-nose-screw",
+  "name": "Titanium Nose Screw",
+  "sku": "Nose-03--04",
+  "category": "Nose Screw",
+  "price": "6,39 €",
+  "attrs": {
+   "Weight": "10 g",
+   "Color": "Glossy, Gold",
+   "Material": "Titanium, Titanium/Gold Color",
+   "Wire thickness": "1,0mm",
+   "Length": "6mm",
+   "Closure type": "Gravity",
+   "Product Type": "Nose screw",
+   "Is the jewelry plated": "Gold Color",
+   "Piercing Location": "Conch, Nose wing",
+   "Location": "Nose",
+   "Number of units": "1 piece."
+  },
+  "photos": [],
+  "model": 9
+ },
+ {
+  "slug": "ptfe-horse-shoe",
+  "name": "PTFE Horse Shoe",
+  "sku": "",
+  "category": "PTFE / Ring",
+  "price": "3,30 €",
+  "attrs": {
+   "Material": "PTFE"
+  },
+  "photos": []
+ },
+ {
+  "slug": "ring",
+  "name": "Ring",
+  "sku": "",
+  "category": "Ring",
+  "price": "22,23 €",
+  "attrs": {
+   "Color": "Gold, Silver"
+  },
+  "photos": [],
+  "model": 24
+ },
+ {
+  "slug": "ring-with-stone",
+  "name": "Ring with stone",
+  "sku": "Ring-22--23",
+  "category": "Ring",
+  "price": "11,05 €",
+  "attrs": {
+   "Weight": "10 g",
+   "Color": "Glossy, Gold",
+   "Material": "Surgical Steel/Gold Color, Surgical Steel",
+   "Wire thickness": "1,2mm",
+   "Diameter": "8mm",
+   "Product Type": "Ring",
+   "Stone type": "Kubisk zirkonia",
+   "Closure type": "Gravity",
+   "Is the jewelry plated": "Gold Color",
+   "Piercing Location": "Daith, Earlobe, Forward helix, Helix, Septum, Tragus",
+   "Location": "Nose",
+   "Number of units": "1 piece."
+  },
+  "photos": []
+ },
+ {
+  "slug": "titanium-click-ring-2",
+  "name": "Titanium Click ring",
+  "sku": "Ring-07---12",
+  "category": "Ring",
+  "price": "14,07 € – 15,93 €",
+  "attrs": {
+   "Weight": "10 g",
+   "Color": "Gold, Titanium",
+   "Material": "Titanium, Titanium/Gold Color",
+   "Diameter": "6mm, 8mm, 10mm",
+   "Wire thickness": "1,2mm",
+   "Closure type": "Gravity",
+   "Product Type": "Click ring",
+   "Is the jewelry plated": "Gold Color",
+   "Piercing Location": "Angelbite, Anti-tragus, Clitoral foreskin, Conch, Daith, Earlobe, Forward helix, Frenum, Hafada, Helix, Labia, Lorum, Lower labret, Navel, Nipple, Nose wing, Rook, Septum, Snakebite, Snug, Spiderbite, Tragus",
+   "Location": "Ear, Lip, Nipple, Nose",
+   "Number of units": "1 piece."
+  },
+  "photos": [
+   "https://imagedelivery.net/XK6OC_7kSb9DWPV1V7mjQA/4bc21d43-dcb1-4815-7a82-a77df723cc00/public",
+   "https://imagedelivery.net/XK6OC_7kSb9DWPV1V7mjQA/1eecf4d9-a61e-47c3-5175-5497b0f9f800/public"
+  ],
+  "model": 11
+ },
+ {
+  "slug": "titanium-click-ring-with-stone",
+  "name": "Titanium Click ring with stone",
+  "sku": "Ring-17--20",
+  "category": "Ring",
+  "price": "27,92 €",
+  "attrs": {
+   "Weight": "10 g",
+   "Color": "Gold, Titanium",
+   "Material": "Titanium, Titanium/Gold Color",
+   "Diameter": "8mm, 10mm",
+   "Wire thickness": "1,2mm",
+   "Product Type": "Click ring",
+   "Stone type": "Kubisk zirkonia",
+   "Closure type": "Gravity",
+   "Piercing Location": "Angelbite, Anti-tragus, Clitoral foreskin, Conch, Daith, Earlobe, Forward helix, Frenum, Hafada, Labia, Lorum, Lower labret, Navel, Nipple, Nose wing, Rook, Septum, Snakebite, Snug, Spiderbite, Tragus",
+   "Location": "Ear, Intimate, Lip, Nipple, Nose",
+   "Number of units": "1 piece."
+  },
+  "photos": [],
+  "model": 12
+ },
+ {
+  "slug": "labret-piercing-with-charm-12",
+  "name": "Labret Piercing with Charm 12",
+  "sku": "",
+  "category": "Labret / Loose Parts",
+  "price": "15,36 €",
+  "attrs": {
+   "Color": "Gold, Titanium"
+  },
+  "photos": []
+ },
+ {
+  "slug": "labret-piercing-with-charm-11",
+  "name": "Labret Piercing with Charm 11",
+  "sku": "",
+  "category": "Labret / Loose Parts",
+  "price": "15,36 €",
+  "attrs": {
+   "Color": "Gold, Titanium"
+  },
+  "photos": []
+ },
+ {
+  "slug": "labret-piercing-with-charm-10",
+  "name": "Labret Piercing with Charm 10",
+  "sku": "",
+  "category": "Labret / Loose Parts",
+  "price": "15,36 €",
+  "attrs": {
+   "Color": "Gold, Titanium"
+  },
+  "photos": []
+ },
+ {
+  "slug": "labret-piercing-with-charm-9",
+  "name": "Labret Piercing with Charm 9",
+  "sku": "",
+  "category": "Labret / Loose Parts",
+  "price": "15,36 €",
+  "attrs": {
+   "Color": "Gold, Titanium"
+  },
+  "photos": []
+ },
+ {
+  "slug": "labret-piercing-with-charm-7",
+  "name": "Labret Piercing with Charm 7",
+  "sku": "",
+  "category": "Labret / Loose Parts",
+  "price": "15,36 €",
+  "attrs": {
+   "Color": "Gold, Titanium"
+  },
+  "photos": []
+ },
+ {
+  "slug": "labret-piercing-with-charm-6",
+  "name": "Labret Piercing with Charm 6",
+  "sku": "",
+  "category": "Labret / Loose Parts",
+  "price": "15,36 €",
+  "attrs": {
+   "Color": "Gold, Titanium"
+  },
+  "photos": []
+ },
+ {
+  "slug": "labret-piercing-with-charm-5",
+  "name": "Labret Piercing with Charm 5",
+  "sku": "",
+  "category": "Labret / Loose Parts",
+  "price": "15,36 €",
+  "attrs": {
+   "Color": "Gold, Titanium"
+  },
+  "photos": []
+ },
+ {
+  "slug": "labret-piercing-with-charm-4",
+  "name": "Labret Piercing with Charm 4",
+  "sku": "",
+  "category": "Labret / Loose Parts",
+  "price": "15,36 €",
+  "attrs": {
+   "Color": "Gold, Titanium"
+  },
+  "photos": []
+ },
+ {
+  "slug": "labret-piercing-with-charm-3",
+  "name": "Labret Piercing with Charm 3",
+  "sku": "",
+  "category": "Labret / Loose Parts",
+  "price": "15,36 €",
+  "attrs": {
+   "Color": "Gold, Titanium"
+  },
+  "photos": []
+ },
+ {
+  "slug": "labret-receiver",
+  "name": "Labret receiver",
+  "sku": "Labret-16--19",
+  "category": "Labret / Loose Parts",
+  "price": "3,65 € – 4,47 €",
+  "attrs": {
+   "Weight": "10 g",
+   "Color": "Glossy, Gold",
+   "Material": "Surgical Steel/Gold Color, Surgical Steel",
+   "Length": "6mm, 8mm",
+   "Wire thickness": "1,2mm",
+   "Product Type": "Labret, Labret receiver",
+   "Closure type": "Push-In",
+   "Is the jewelry plated": "Gold Color",
+   "Location": "Ear, Lip",
+   "Number of units": "1 piece."
+  },
+  "photos": [],
+  "model": 10
+ },
+ {
+  "slug": "push-in-for-labret-receiver",
+  "name": "Push in for labret receiver",
+  "sku": "",
+  "category": "Labret / Loose Parts / Push in for labret receiver",
+  "price": "9,92 €",
+  "attrs": {
+   "Color": "Glossy, Gold"
+  },
+  "photos": [],
+  "model": 14
+ },
+ {
+  "slug": "stud",
+  "name": "Stud",
+  "sku": "Stud-07--09",
+  "category": "Push in for labret receiver",
+  "price": "12,44 €",
+  "attrs": {
+   "Weight": "10 g",
+   "Color": "Gold",
+   "Material": "Surgical Steel/Gold Color",
+   "Wire thickness": "2,0gem. Tube 1,2mm, 2,5gem. Tube 1,2mm, 3,0gem. Tube 1,2mm",
+   "Product Type": "Push in for labret receiver",
+   "Closure type": "Gravity",
+   "Stone type": "Kubisk zirkonia",
+   "Is the jewelry plated": "Gold Color",
+   "Is the jewelry glued": "Yes",
+   "Location": "Ear",
+   "Number of units": "1 piece."
+  },
+  "photos": [],
+  "model": 22
+ },
+ {
+  "slug": "stud02",
+  "name": "Stud02",
+  "sku": "Stud-10--11",
+  "category": "Push in for labret receiver",
+  "price": "15,38 €",
+  "attrs": {
+   "Weight": "10 g",
+   "Color": "Gold",
+   "Wire thickness": "2,0gem. Tube 1,2mm, 2,5gem. Tube 1,2mm, 3,0gem. Tube 1,2mm",
+   "Material": "Surgical Steel/Gold Color",
+   "Product Type": "Push in for labret receiver",
+   "Closure type": "Gravity",
+   "Stone type": "Kubisk zirkonia",
+   "Is the jewelry plated": "Gold Color",
+   "Location": "Ear",
+   "Number of units": "1 piece."
+  },
+  "photos": [],
+  "model": 23
+ },
+ {
+  "slug": "ptfe-labret-with-ball",
+  "name": "PTFE Labret with Ball",
+  "sku": "PTFE-07 -09",
+  "category": "Labret / PTFE",
+  "price": "2,30 €",
+  "attrs": {
+   "Weight": "10 g",
+   "Length": "8mm, 10mm",
+   "Material": "PTFE"
+  },
+  "photos": []
+ },
+ {
+  "slug": "labret-with-stone",
+  "name": "Labret with stone",
+  "sku": "Labret-24--27",
+  "category": "Labret",
+  "price": "1,98 € – 7,55 €",
+  "attrs": {
+   "Weight": "10 g",
+   "Color": "Glossy, Gold",
+   "Material": "Surgical Steel/Gold Color, Surgical Steel",
+   "Length": "6mm, 8mm",
+   "Wire thickness": "1,6mm",
+   "Closure type": "Push-In",
+   "Product Type": "Labret, Labret with stone",
+   "Stone type": "Kubisk zirkonia",
+   "Is the jewelry glued": "No",
+   "Is the jewelry plated": "Gold Color",
+   "Piercing Location": "Angelbite, Conch, Earlobe, Forward helix, Helix, Lower labret, Madonna, Medusa, Nose wing, Snakebite, Spiderbite, Tragus",
+   "Location": "Ear",
+   "Number of units": "1 piece."
+  },
+  "photos": [],
+  "model": 15
+ },
+ {
+  "slug": "ptfe-labret",
+  "name": "PTFE labret",
+  "sku": "PTFE-04--6",
+  "category": "Labret",
+  "price": "3,08 €",
+  "attrs": {
+   "Weight": "10 g",
+   "Material": "PTFE",
+   "Wire thickness": "1,2mm",
+   "Length": "6mm, 8mm, 10mm",
+   "Closure type": "Push-In",
+   "Product Type": "PTFE labret",
+   "Piercing Location": "Angelbite, Conch, Earlobe, Forward helix, Helix, Lower labret, Madonna, Medusa, Snakebite, Spiderbite, Tragus",
+   "Location": "Ear, Lip, Nose",
+   "Number of units": "1 piece."
+  },
+  "photos": [
+   "https://imagedelivery.net/XK6OC_7kSb9DWPV1V7mjQA/96e78298-ef1b-444f-dfe8-5601e56ecc00/public",
+   "https://imagedelivery.net/XK6OC_7kSb9DWPV1V7mjQA/3327de0b-d07b-4189-c100-d3b4624d5200/public",
+   "https://imagedelivery.net/XK6OC_7kSb9DWPV1V7mjQA/3aeede88-335e-4550-a49e-21ba6baac100/public",
+   "https://imagedelivery.net/XK6OC_7kSb9DWPV1V7mjQA/edef68b2-4445-42dd-7c20-16cff4501c00/public"
+  ],
+  "model": 8
+ },
+ {
+  "slug": "ptfe-labret-receiver",
+  "name": "PTFE labret receiver",
+  "sku": "",
+  "category": "Labret / Loose Parts",
+  "price": "2,39 €",
+  "attrs": {
+   "Material": "PTFE"
+  },
+  "photos": [],
+  "model": 7
+ },
+ {
+  "slug": "push-in-for-labret-receiver-6",
+  "name": "Push in for labret receiver 6",
+  "sku": "",
+  "category": "Labret / Loose Parts / Push in for labret receiver",
+  "price": "9,92 €",
+  "attrs": {
+   "Color": "Glossy, Gold"
+  },
+  "photos": []
+ },
+ {
+  "slug": "titanium-labret",
+  "name": "Titanium Labret",
+  "sku": "Labret-12--15",
+  "category": "Labret / Loose Parts",
+  "price": "2,39 €",
+  "attrs": {
+   "Weight": "10 g",
+   "Color": "Titanium",
+   "Material": "Titanium",
+   "Wire thickness": "1,2mm, 1,6mm",
+   "Length": "4mm, 6mm, 8mm, 10mm, 12mm",
+   "Closure type": "External thread",
+   "Product Type": "Labret",
+   "Number of units": "1 piece."
+  },
+  "photos": [],
+  "model": 2
+ },
+ {
+  "slug": "titanium-labret-receiver",
+  "name": "Titanium Labret receiver",
+  "sku": "Labret-20--23",
+  "category": "Labret / Loose Parts",
+  "price": "6,55 € – 6,99 €",
+  "attrs": {
+   "Weight": "10 g",
+   "Color": "Glossy, Gold",
+   "Material": "Titanium, Titanium/Gold Color",
+   "Wire thickness": "1,2mm",
+   "Length": "6mm, 8mm",
+   "Product Type": "Labret, Labret receiver",
+   "Closure type": "Push-In",
+   "Is the jewelry plated": "Gold Color",
+   "Location": "Ear, Lip",
+   "Number of units": "1 piece."
+  },
+  "photos": [
+   "https://igotpiercings.com/wp-content/uploads/2024/11/15-2.jpg",
+   "https://igotpiercings.com/wp-content/uploads/2024/11/16-2.jpg"
+  ],
+  "model": 10
+ },
+ {
+  "slug": "pendant-01",
+  "name": "Pendant 01",
+  "sku": "",
+  "category": "Loose Parts",
+  "price": "23,63 €",
+  "attrs": {
+   "Color": "Gold, Silver"
+  },
+  "photos": []
+ },
+ {
+  "slug": "pendant-02",
+  "name": "Pendant 02",
+  "sku": "",
+  "category": "Loose Parts",
+  "price": "23,63 €",
+  "attrs": {
+   "Color": "Gold, Silver"
+  },
+  "photos": []
+ },
+ {
+  "slug": "pendant-03",
+  "name": "Pendant 03",
+  "sku": "",
+  "category": "Loose Parts",
+  "price": "31,46 €",
+  "attrs": {
+   "Color": "Gold, Silver"
+  },
+  "photos": []
+ },
+ {
+  "slug": "pendant-04",
+  "name": "Pendant 04",
+  "sku": "",
+  "category": "Loose Parts",
+  "price": "23,63 €",
+  "attrs": {},
+  "photos": []
+ },
+ {
+  "slug": "pendant-05",
+  "name": "Pendant 05",
+  "sku": "Pendant-08--9",
+  "category": "Loose Parts",
+  "price": "24,47 €",
+  "attrs": {
+   "Weight": "10 g",
+   "Color": "Gold, Silver",
+   "Material": "Surgical Steel/Gold Color, Surgical Steel/Silver",
+   "Is the jewelry plated": "Gold Color, Silver",
+   "Product Type": "Pendant",
+   "Location": "Ear",
+   "Number of units": "1 piece."
+  },
+  "photos": []
+ },
+ {
+  "slug": "pendant-06",
+  "name": "Pendant 06",
+  "sku": "Pendant--10",
+  "category": "Loose Parts",
+  "price": "31,46 €",
+  "attrs": {
+   "Weight": "10 g",
+   "Color": "Gold",
+   "Material": "Surgical Steel/Gold Color",
+   "Is the jewelry plated": "Gold Color, Silver",
+   "Product Type": "Pendant",
+   "Location": "Ear",
+   "Number of units": "1 piece."
+  },
+  "photos": []
+ },
+ {
+  "slug": "pendant-07",
+  "name": "Pendant 07",
+  "sku": "",
+  "category": "Loose Parts",
+  "price": "31,46 €",
+  "attrs": {},
+  "photos": []
+ },
+ {
+  "slug": "pendant-08",
+  "name": "Pendant 08",
+  "sku": "",
+  "category": "Loose Parts",
+  "price": "23,07 €",
+  "attrs": {
+   "Color": "Gold, Silver"
+  },
+  "photos": []
+ },
+ {
+  "slug": "pendant-09",
+  "name": "Pendant 09",
+  "sku": "",
+  "category": "Loose Parts",
+  "price": "31,46 €",
+  "attrs": {
+   "Color": "Gold, Silver"
+  },
+  "photos": []
+ },
+ {
+  "slug": "straight-bar",
+  "name": "Straight bar",
+  "sku": "Bar-01--13",
+  "category": "Loose Parts",
+  "price": "1,51 €",
+  "attrs": {
+   "Weight": "10 g",
+   "Color": "Glossy",
+   "Material": "Surgical Steel",
+   "Length": "6mm, 8mm, 10mm, 12mm, 14mm, 16mm, 22mm, 25mm",
+   "Wire thickness": "1,2mm, 1,6mm",
+   "Closure type": "External thread",
+   "Product Type": "Stright bar",
+   "Number of units": "1 piece."
+  },
+  "photos": [],
+  "model": 3
+ },
+ {
+  "slug": "titanium-ball",
+  "name": "Titanium Ball",
+  "sku": "Ball-09--11 - 20--23",
+  "category": "Loose Parts",
+  "price": "2,39 €",
+  "attrs": {
+   "Weight": "10 g",
+   "Color": "Titanium",
+   "Material": "Titanium",
+   "Wire thickness": "1,2mm, 1,6mm",
+   "Ball size": "3mm, 4mm, 5mm, 6mm, 8mm",
+   "Closure type": "Internal thread",
+   "Number of units": "1 piece."
+  },
+  "photos": [],
+  "model": 0
+ },
+ {
+  "slug": "titanium-ball-with-stone",
+  "name": "Titanium Ball with stone",
+  "sku": "",
+  "category": "Loose Parts",
+  "price": "2,29 €",
+  "attrs": {},
+  "photos": [],
+  "model": 1
+ },
+ {
+  "slug": "titanium-curved-bar",
+  "name": "Titanium Curved bar",
+  "sku": "Curved-17--21",
+  "category": "Loose Parts",
+  "price": "2,39 €",
+  "attrs": {
+   "Weight": "10 g",
+   "Color": "Titanium",
+   "Material": "Titanium",
+   "Wire thickness": "1,2mm",
+   "Length": "6mm, 8mm, 10mm, 12mm, 14mm, 16mm",
+   "Closure type": "External thread",
+   "Product Type": "Curved bar",
+   "Number of units": "1 piece."
+  },
+  "photos": [],
+  "model": 4
+ },
+ {
+  "slug": "titanium-horse-shoe",
+  "name": "Titanium Horse Shoe",
+  "sku": "Horse-06--08",
+  "category": "Loose Parts",
+  "price": "2,39 €",
+  "attrs": {
+   "Weight": "10 g",
+   "Color": "Titanium",
+   "Material": "Titanium",
+   "Wire thickness": "1,2mm, 1,6mm",
+   "Length": "6mm, 8mm, 10mm, 12mm, 14mm",
+   "Closure type": "External thread",
+   "Product Type": "Horseshoe",
+   "Number of units": "1 piece."
+  },
+  "photos": [
+   "https://imagedelivery.net/XK6OC_7kSb9DWPV1V7mjQA/bcbea21d-ba75-473d-5e02-9a6536541500/public"
+  ],
+  "model": 5
+ },
+ {
+  "slug": "titanium-straight-bar",
+  "name": "Titanium Straight bar",
+  "sku": "Bar-14--25",
+  "category": "Loose Parts",
+  "price": "2,39 €",
+  "attrs": {
+   "Weight": "10 g",
+   "Color": "Titanium",
+   "Material": "Titanium",
+   "Length": "6mm, 8mm, 10mm, 12mm, 14mm, 16mm, 22mm, 25mm",
+   "Wire thickness": "1,2mm, 1,6mm",
+   "Closure type": "External thread",
+   "Product Type": "Stright bar",
+   "Number of units": "1 piece."
+  },
+  "photos": [],
+  "model": 3
+ }
+]
+const shopLabels={'Color':'Farbe','Material':'Material','Length':'Länge','Diameter':'Durchmesser','Wire thickness':'Stärke','Weight':'Gewicht','Ball size':'Kugelgröße','Stone size':'Steingröße','Closure type':'Verschluss','Product Type':'Produkttyp','Number of units':'Einheit','Location':'Position','Piercing Location':'Piercingstelle','Ball Stone Color':'Steinfarbe','Belly Ring Stone Color':'Steinfarbe','Stone type':'Steinart','Is the jewelry plated':'Beschichtung','Is the jewelry glued':'Geklebt'}
+let shopMode=false,shopStatus='',shopBusy=false,shopRows=shopBase.slice(),shopSelected=null
+const shopUrl=p=>'https://igotpiercings.com/shop/'+p.slug+'/'
+const safePic=url=>typeof url==='string'&&/^https:\/\/(?:igotpiercings\.com|www\.igotpiercings\.com|imagedelivery\.net|i[0-3]\.wp\.com)\//i.test(url)
+const shopBySlug=slug=>shopRows.find(p=>p.slug===slug)
+const shopMatch=(p,x)=>x.shop===p.slug||(!x.shop&&p.model!=null&&x.model===p.model&&x.area===2&&(!p.name.startsWith('Titanium ')||x.material==='Titan')&&(!shopBase.some(t=>t.model===p.model&&t.name.startsWith('Titanium '))||p.name.startsWith('Titanium ')||x.material!=='Titan'))
+function switchShop(on){
+ area=2;shopMode=on;resetFilters()
+ if(on&&!shopStatus&&!shopBusy)syncShop()
+}
+function shopControls(){
+ $('shopTabs').innerHTML=area===2||!area?`<button class="${shopMode?'':'selected'}" onclick="shopMode=false;resetFilters()">Bestand</button><button class="${shopMode?'selected':''}" onclick="switchShop(true)">Shopkatalog · ${shopRows.length}</button>`:''
+ $('filterWrap').hidden=shopMode
+ $('search').placeholder=shopMode?'Name, SKU, Material oder Größe':'Name, Farbe, Maß oder Nummer'
+}
+function renderShop(){
+ $('heading').textContent='I Got Piercings'
+ const words=norm($('search').value.trim()).split(/\s+/)
+ const list=shopRows.map((p,i)=>[p,i]).filter(([p])=>words.every(w=>norm([p.name,p.sku,p.category,p.slug,...Object.values(p.attrs),models[p.model]].join(' ')).includes(w)))
+ $('summary').textContent=list.length+' Shopartikel · '+list.filter(([p])=>p.photos.length).length+' mit Shopbildern'
+ $('chips').innerHTML=`<button onclick="syncShop()" ${shopBusy?'disabled':''}>${shopBusy?'Lädt …':'Shop aktualisieren'}</button><small role="status">${esc(shopStatus||'Shopdaten und Lagerbestand sind getrennt.')}</small>`
+ $('list').innerHTML=list.map(([p,i])=>`<article class="card"><button class="open" onclick="shopDetail(${i})">${shopPhoto(p)}<span class="info"><small>${esc(p.category)} · ${p.photos.length?p.photos.length===1?'1 Shopbild':p.photos.length+' Shopbilder':p.model!=null?'Modellbeispiel':'Bild im Shop prüfen'}</small><b>${esc(p.name)}</b><span class="line">${esc([p.attrs.Material,p.attrs.Color,p.attrs.Length,p.sku].filter(Boolean).join(' · '))}</span></span><span class="stock">${esc(p.price)}</span>${icon('next')}</button></article>`).join('')||'<div class="empty">Keine passenden Shopartikel.<button onclick="resetFilters()">Suche zurücksetzen</button></div>'
+}
+function shopPhoto(p,index=0,big=false){
+ const u=p.photos[index]||pictures[p.model]
+ return u?`<img class="pic" loading="${big?'eager':'lazy'}" referrerpolicy="no-referrer" alt="${esc(p.name)}" src="${esc(u)}" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="nopic" hidden>Bild im Shop</span>`:`<div class="pic">${icon('ring')}</div>`
+}
+function shopDetail(i){
+ const p=shopRows[i];shopSelected=p
+ const matches=items.filter(x=>shopMatch(p,x))
+ show(p.name,`<div id="gallery">${shopPhoto(p,0,true)}</div>
+ ${p.photos.length>1?`<div class="strip">${p.photos.map((_,n)=>`<button aria-label="Bild ${n+1}" onclick="selectPicture(${n})">${shopPhoto(p,n)}</button>`).join('')}</div>`:''}
+ <p class="muted">${p.photos.length?p.photos.length+' Bild(er) aus dem Shop':p.model!=null?'Beispiel aus dem Inventar · Originalfoto im Shop prüfen':'Das Foto ist nur auf der Shopseite verfügbar.'} · <a target="_blank" rel="noopener noreferrer" href="${shopUrl(p)}">Produkt im Shop ↗</a></p>
+ <div class="spread"><b>${esc(p.category)}</b><strong>${esc(p.price)}</strong></div>
+ <dl>${Object.entries({...p.sku?{SKU:p.sku}:{},...p.attrs}).map(([k,v])=>`<dt>${esc(shopLabels[k]||k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
+ ${p.description?`<details><summary>Produktbeschreibung</summary><p>${esc(p.description)}</p></details>`:''}
+ ${matches.length?`<button class="wide" onclick="showExisting(${i})">${matches.length} passende Inventarvarianten prüfen</button>`:''}
+ ${p.choices?.length?`<label>Shopvariante<select id="shopChoice"><option value="">Variante auswählen</option>${p.choices.map((c,n)=>`<option value="${n}">${esc(c.text)}</option>`).join('')}</select></label>`:''}
+ <button class="green wide" onclick="addFromShop(${i})">＋ Variante ins Inventar übernehmen</button><small>Erst beim Speichern wird eine Variante angelegt. Den Bestand vor Ort zählen.</small>`)
+}
+function selectPicture(n){$('gallery').innerHTML=shopPhoto(shopSelected,n,true)}
+function showExisting(i){
+ currentGroup=items.filter(x=>shopMatch(shopRows[i],x)).map(x=>x.id)
+ if(currentGroup.length===1)detail(currentGroup[0]);else variantList()
+}
+function addFromShop(i){
+ const p=shopRows[i],idx=$('shopChoice')?.value
+ if(p.choices?.length&&!idx)return alert('Bitte die Shopvariante auswählen.')
+ const c=p.choices?.[Number(idx)],key=c?.id
+ const known=key&&items.find(x=>x.shop===p.slug&&x.variant===key)
+ if(known)return detail(known.id)
+ const only=k=>{const v=c?.attrs[k]||p.attrs[k]||'';return /,\s/.test(v)?'':v}
+ const size=[only('Wire thickness'),only('Length')||only('Diameter')||only('Ball size')].filter(Boolean).join(' × ')
+ edit(null,{area:2,shop:p.slug,variant:key,name:p.name,kind:p.category,material:only('Material'),color:only('Color'),size,notes:[p.sku,c?.text].filter(Boolean).join(' · '),qty:null,min:0})
+}
+function shopText(v){
+ return String(v||'').replace(/<[^>]*>/g,' ').replace(/&amp;/g,'&').replace(/&nbsp;/g,' ').replace(/&#(\d{1,6});/g,(_,n)=>String.fromCodePoint(+n)).replace(/\s+/g,' ').trim()
+}
+function fromWoo(w){
+ const slug=new URL(w.permalink).pathname.split('/').filter(Boolean).pop()
+ if(!/^[a-z0-9-]+$/.test(slug))return
+ const base=shopBase.find(p=>p.slug===slug)
+ const attrs={...base?.attrs},terms={}
+ for(const a of w.attributes||[]){
+ const name=shopText(a.name)
+ terms[a.taxonomy||name]=a
+ const value=(a.terms||[]).map(t=>shopText(t.name)).join(', ')
+ if(value)attrs[name]=value
+ }
+ const choices=(w.variations||[]).map(v=>{
+ const va={}
+ for(const a of v.attributes||[]){
+ const def=terms[a.name]||terms[a.taxonomy]||terms[a.attribute]
+ const key=shopText(def?.name||a.name||a.attribute||a.taxonomy)
+ const value=shopText(def?.terms?.find(t=>t.slug===a.value)?.name||a.value)
+ if(key&&value)va[key]=value
+ }
+ return {id:v.id,attrs:va,text:Object.entries(va).map(([k,v])=>(shopLabels[k]||k)+' '+v).join(' · ')||'ID '+v.id}
+ })
+ const m=w.prices
+ const fmt=n=>(Number(n)/10**m.currency_minor_unit).toLocaleString('de-DE',{style:'currency',currency:m.currency_code})
+ const price=m?.price?m.price_range?fmt(m.price_range.min_amount)+' – '+fmt(m.price_range.max_amount):fmt(m.price):base?.price
+ const photos=[...new Set((w.images||[]).map(o=>o.src).filter(safePic))]
+ return {...base,slug,name:base?.name||shopText(w.name),sku:shopText(w.sku)||base?.sku,category:(w.categories||[]).map(o=>shopText(o.name)).join(' / ')||base?.category,attrs,photos:photos.length?photos:base?.photos||[],description:shopText(w.description||w.short_description),price,choices}
+}
+async function syncShop(){
+ if(shopBusy)return
+ shopBusy=true;shopStatus='Bilder und Produktdaten werden geprüft …';render()
+ try{
+ const updates=new Map()
+ for(let n=1;n<=30;n++){
+ const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),16000)
+ try{
+ const res=await fetch('https://igotpiercings.com/wp-json/wc/store/v1/products?per_page=100&page='+n,{credentials:'omit',signal:ctrl.signal})
+ if(!res.ok)throw Error()
+ const arr=await res.json()
+ if(!Array.isArray(arr))throw Error()
+ const before=updates.size
+ for(const w of arr){const p=fromWoo(w);if(p)updates.set(p.slug,p)}
+ if(arr.length<100||n>=Number(res.headers.get('X-WP-TotalPages')||Infinity))break
+ if(before===updates.size)throw Error()
+ }finally{clearTimeout(timer)}
+ }
+ if(!updates.size)throw Error()
+ const rows=shopBase.map(p=>updates.get(p.slug)||p).concat([...updates.values()].filter(p=>!shopBase.some(x=>x.slug===p.slug)))
+ const stamp=new Date().toLocaleDateString('de-DE')
+ await new Promise((ok,no)=>{const t=db.transaction('data','readwrite');t.oncomplete=ok;t.onabort=no;t.objectStore('data').put({rows,stamp},'shopCache')})
+ shopRows=rows;shopStatus=updates.size+' Produkte aktualisiert · '+stamp
+ }catch{shopStatus='Shop nicht erreichbar. Gespeicherter Katalog mit teilweise fehlenden Angaben.'}
+ finally{shopBusy=false;render()}
+}
+
+const photoOf=x=>x.photo??shopBySlug(x.shop)?.photos[0]??pictures[x.model]??'' 
 const attributes=x=>[x.size&&esc(x.size),x.color&&'Farbe '+esc(x.color),x.material&&'Material '+esc(x.material)].filter(Boolean).join(' · ')
 const product=x=>`<div class="product">${pic(x)}<div><small>${areas[x.area]} · ${x.id}</small><b>${esc(x.size)||'Größe offen'}</b><span>Farbe <strong>${esc(x.color)||'–'}</strong></span><span>Material <strong>${esc(x.material)||'–'}</strong></span><small>${esc(x.place)}</small></div></div>`
-function choose(i){area=i;resetFilters()}
+function choose(i){shopMode=false;area=i;resetFilters()}
 function resetFilters(){$('search').value='';$('filter').selectedIndex=0;render()}
 function seed(){
  const ids=new Set(items.map(x=>x.id))
@@ -3067,6 +4664,8 @@ async function start(){
  r.onupgradeneeded=()=>r.result.createObjectStore('data')
  r.onerror=()=>alert('Speicher nicht verfügbar. Bitte einen anderen Browser verwenden.')
  r.onsuccess=async()=>{db=r.result;revision=await read('revision')||0;items=await read('items')||[];logs=await read('logs')||[]
+ const cache=await read('shopCache')
+ if(cache?.rows){shopRows=cache.rows;shopStatus='Gespeichert am '+cache.stamp}
  if(!await read('catalog1')){seed();if(!await save(items))return}
  render();route()}
 }
@@ -3087,12 +4686,13 @@ async function save(next,events=logs){
  alert('Speichern fehlgeschlagen. Bitte Speicherplatz prüfen.');return false}
 }
 const get=id=>items.find(x=>x.id===id)
-const pic=x=>photoOf(x)?`<img class="pic" src="${esc(photoOf(x))}" alt="Artikelfoto">`:`<div class="pic">${box}</div>`
+const pic=x=>photoOf(x)?`<img class="pic" referrerpolicy="no-referrer" src="${esc(photoOf(x))}" alt="Artikelfoto">`:`<div class="pic">${box}</div>`
 const norm=s=>String(s).toLowerCase().replaceAll('×','x').replaceAll('.',',').replace(/\s*x\s*/g,'x')
 function render(){
  const counts=areas.map((a,i)=>items.filter(x=>!i||x.area===i).length)
  $('areas').innerHTML=areas.map((a,i)=>`<button aria-pressed="${area===i}" class="${i===area?'active':''}" onclick="choose(${i})">${icon(['all','ink','ring','coffee','book','user'][i])}${a}<b>${counts[i]}</b></button>`).join('')
  $('mobileArea').innerHTML=areas.map((a,i)=>`<option value="${i}" ${area===i?'selected':''}>${a} (${counts[i]})</option>`).join('')
+ shopControls();if(shopMode)return renderShop()
  $('heading').textContent=area?areas[area]:'Alle Artikel'
  const q=norm($('search').value.trim().split('#').pop()),f=$('filter').selectedIndex
  const list=items.filter(x=>(!area||x.area===area)&&(!f||(f===1?low(x):f===2?x.qty===0:x.qty===null))&&q.split(/\s+/).every(t=>norm([x.id,x.name,x.kind,x.color,x.material,x.size,x.place,x.notes].join(' ')).includes(t)))
@@ -3136,8 +4736,8 @@ function variantRows(){
 }
 const field=(key,label,value='',attrs='')=>`<label>${label}<input id="${key}" value="${esc(value)}" ${attrs}></label>`
 const number='type="number" inputmode="numeric" min="0" max="9999999" required'
-function edit(id){
- const x=get(id)||{area:area||1,qty:0,min:0,photo:''}
+function edit(id,draft){
+ const x=get(id)||draft||{area:area||1,qty:0,min:0,photo:''}
  show(id?'Artikel bearbeiten':'Neuer Artikel',`<form id="article">
  <label>Bereich<select id="group">${areas.slice(1).map((a,i)=>`<option value="${i+1}" ${x.area===i+1?'selected':''}>${a}</option>`).join('')}</select></label>
  ${field('name','Artikelname',x.name,'required maxlength="100" placeholder="z. B. Labret mit Kristall"')}
@@ -3168,14 +4768,15 @@ function edit(id){
  }
  $('article').onsubmit=async e=>{
  e.preventDefault();if(submit.disabled)return
- const y={model:x.model,id:id||'ST-'+Array.from(crypto.getRandomValues(new Uint8Array(4)),n=>n.toString(16).padStart(2,'0')).join('').toUpperCase(),area:+$('group').value,qty:$('qty').value===''?null:+$('qty').value,min:+$('min').value,photo}
+ const y={shop:x.shop,variant:x.variant,model:x.model,id:id||'ST-'+Array.from(crypto.getRandomValues(new Uint8Array(4)),n=>n.toString(16).padStart(2,'0')).join('').toUpperCase(),area:+$('group').value,qty:$('qty').value===''?null:+$('qty').value,min:+$('min').value,photo}
  for(const key of ['name','color','kind','material','size','place','notes'])y[key]=$(key).value.trim()
- if(photo===pictures[x.model])delete y.photo
+ if(photo===pictures[x.model]||safePic(photo))delete y.photo
+ if(y.shop&&items.some(v=>v.id!==id&&v.shop===y.shop&&v.color===y.color&&v.material===y.material&&v.size===y.size&&v.variant===y.variant))return alert('Diese Shopvariante ist schon im Bestand.')
  if(!y.name)return alert('Bitte einen Namen eingeben.')
  if(!id&&get(y.id))return alert('Bitte erneut speichern.')
  submit.disabled=true
  if(await save([y,...items.filter(z=>z.id!==id)],id&&x.qty!==y.qty?record(x,y.qty):logs)){
- area=y.area;currentGroup=null;resetFilters();detail(y.id)
+ shopMode=false;area=y.area;currentGroup=null;resetFilters();detail(y.id)
  }else submit.disabled=false
  }
  if(id)$('remove').onclick=async()=>{if(confirm('Artikel und Foto löschen? Das Inventurprotokoll bleibt erhalten.')&&await save(items.filter(z=>z.id!==id)))modal.close()}
@@ -3192,7 +4793,7 @@ function detail(id,notice=""){
  <input id="amount" aria-label="Neuer Bestand" style="width:105px;font-size:20px;text-align:center" value="${x.qty??''}" placeholder="Anzahl" ${number}>
  <button type="button" id="plus" aria-label="Ein Stück mehr" style="font-size:22px">+</button></div>
  <button id="apply" class="green" disabled>Bestand speichern</button></form>
- <p>${esc(x.notes)}</p></div>
+ <p>${esc(x.notes)}</p>${shopRows.map((p,i)=>shopMatch(p,x)?`<button class="wide" onclick="shopDetail(${i})">Shopdetails · ${esc(p.name)}</button>`:'').join('')}</div>
  <div class="flex"><button class="green" onclick="count('${id}')">Inventur zählen</button><button onclick="edit('${id}')">Bearbeiten</button></div><hr>
  <div class="center" id="label"><strong>${esc(x.name)}</strong><br>${areas[x.area]}<br>${attributes(x)}<br><canvas id="qr"></canvas><br>${id}</div>
  <div class="center"><p class="muted">${hosted()?'Mit der Kamera öffnen. Der Bestand ist nur in diesem Browser gespeichert.':'Enthält die Artikelnummer. In der App scannen oder suchen.'}</p><button onclick="window.print()">Etikett drucken</button></div>`)
@@ -3221,7 +4822,7 @@ function detail(id,notice=""){
  for(let i=0;i<n;i++)for(let j=0;j<n;j++)if(qr.isDark(i,j))ctx.fillRect((j+4)*8,(i+4)*8,8,8)
 }
 function hosted(){return /^https?:/.test(location.protocol)&&location.href.split('#')[0].length<180}
-function route(){if(location.hash){currentGroup=null;const id=location.hash.slice(1);history.replaceState(null,'',location.href.split('#')[0]);detail(id)}}
+function route(){if(location.hash==="#shop"){history.replaceState(null,"",location.href.split("#")[0]);switchShop(true);return}if(location.hash){currentGroup=null;const id=location.hash.slice(1);history.replaceState(null,'',location.href.split('#')[0]);detail(id)}}
 window.onhashchange=route
 document.addEventListener('visibilitychange',async()=>{
  if(!db||document.hidden||modal.open)return
@@ -3247,12 +4848,12 @@ function backup(){
  show('Datensicherung',`<p>Alle fünf Bereiche einschließlich Mads Privat, Fotos und Inventurprotokoll werden gemeinsam gesichert. Bewahre die Datei vertraulich auf.</p>
  <button class="green" id="export">Sicherung herunterladen</button><hr><label>Sicherung wiederherstellen<input type="file" id="restore" accept=".json"></label><p class="muted">Die Wiederherstellung ersetzt den gesamten lokalen Bestand.</p>`)
  $('export').onclick=()=>{
- const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({version:1,items:items.map(x=>({...x,photo:photoOf(x)})),logs})],{type:'application/json'}));a.download='Studio-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({version:1,items:items.map(x=>({...x,photo:x.shop?(x.photo??''):photoOf(x)})),logs})],{type:'application/json'}));a.download='Studio-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
  $('restore').onchange=async e=>{
  try{
  const b=JSON.parse(await e.target.files[0].text()),num=n=>Number.isSafeInteger(n)&&n>=0,valid=x=>/^ST-[A-F0-9]{8}$/.test(x.id)&&num(x.area)&&x.area>0&&x.area<=5&&(x.qty===null||num(x.qty))&&typeof x.name==='string'
  if(b.version!==1||!Array.isArray(b.items)||!Array.isArray(b.logs)||!b.items.every(x=>valid(x)&&num(x.min)&&typeof x.photo==='string'&&(!x.photo||/^data:image\/jpeg;base64,[a-zA-Z0-9+/=]+$/.test(x.photo)))||new Set(b.items.map(x=>x.id)).size!==b.items.length||!b.logs.every(x=>valid(x)&&(x.before===null||num(x.before))&&Number.isFinite(Date.parse(x.date))))throw Error()
- for(const x of b.items){if(!Number.isInteger(x.model)||x.model<0||x.model>=models.length)delete x.model;if(x.photo===pictures[x.model])delete x.photo}
+ for(const x of b.items){if(!Number.isInteger(x.model)||x.model<0||x.model>=models.length)delete x.model;if(x.photo===pictures[x.model]||x.shop&&!x.photo)delete x.photo}
  if(confirm('Alle lokalen Daten durch '+b.items.length+' Artikel aus der Sicherung ersetzen?')&&await save(b.items,b.logs))modal.close()
  }catch{alert('Ungültige Sicherungsdatei.')}
  }
