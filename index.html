@@ -1,29 +1,66 @@
 <!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Studio · Inventar</title>
+<meta name="theme-color" content="#000000"><title>Studio · Inventar</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f5f6f1;color:#182f2c;font:15px/1.5 system-ui,sans-serif}
-header{background:#123732;color:white;padding:22px 0 74px}main,.wrap{width:min(1120px,92%);margin:auto}main{margin-top:-46px}
+*{box-sizing:border-box}body{margin:0;background:#000;color:#f6efdf;font:15px/1.5 system-ui,sans-serif}
+header{background:#030303;color:white;padding:22px 0 74px}main,.wrap{width:min(1120px,92%);margin:auto}main{margin-top:-46px}
 .flex,nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.spread,nav{justify-content:space-between}
-button,input,select,.btn{font:inherit;border:1px solid #d5ded8;border-radius:11px;padding:11px 15px;color:inherit;background:white;min-width:0}button,.btn{cursor:pointer;font-weight:600}button:hover,.btn:hover{filter:brightness(.94)}button:disabled{opacity:.5}
-header button,.green{background:#164a40;color:white;border-color:#487068}.mint{background:#bdfe98;color:#173732;border-color:transparent}
-.logo{font-size:18px;font-weight:750;letter-spacing:-.6px}.logo svg{width:34px;color:#bdfe98}
-h1{font-size:clamp(34px,5vw,56px);letter-spacing:-.055em;line-height:1.1;margin:0}h2{letter-spacing:-.04em;margin:0;font-size:25px}h3{margin:5px 0}small,.muted,footer{color:#60746e;font-size:13px}
-.heading{margin-top:40px}.eyebrow{letter-spacing:2px;color:#bdfe98;font-size:11px;font-weight:bold;margin-bottom:8px}
+button,input,select,.btn{font:inherit;border:1px solid #504329;border-radius:11px;padding:11px 15px;color:inherit;background:#101010;min-width:0}button,.btn{cursor:pointer;font-weight:600}button:hover,.btn:hover{filter:brightness(.94)}button:disabled{opacity:.5}
+header button,.green{background:#13120f;color:white;border-color:#8c723d}.mint{background:#eec978;color:#100c04;border-color:transparent}
+.logo{font-size:18px;font-weight:750;letter-spacing:-.6px}.logo svg{width:34px;color:#eec978}
+h1{font-size:clamp(34px,5vw,56px);letter-spacing:-.055em;line-height:1.1;margin:0}h2{letter-spacing:-.04em;margin:0;font-size:25px}h3{margin:5px 0}small,.muted,footer{color:#c3baaa;font-size:13px}
+.heading{margin-top:40px}.eyebrow{letter-spacing:2px;color:#eec978;font-size:11px;font-weight:bold;margin-bottom:8px}
 #areas{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:32px}
-#areas button{text-align:left;padding:16px;border-radius:16px;box-shadow:0 3px 6px #16383306;font-size:14px}
-#areas b{display:block;font-size:26px;margin-top:8px}#areas .active{background:#defbc9;border-color:#7eaf6a}
+#areas button{text-align:left;padding:16px;border-radius:16px;box-shadow:0 3px 6px #0008;font-size:14px}
+#areas b{display:block;font-size:26px;margin-top:8px}#areas .active{background:#e9bf63;border-color:#ffe6a1}
 #search{flex:1;min-width:160px}.tools{margin:16px 0}.tools>*{height:48px}
 #list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(245px,100%),1fr));gap:16px}
-.card,.empty{background:white;border:1px solid #dae2db;padding:14px;border-radius:18px;overflow-wrap:anywhere}
-.card>button{padding:0;border:0;text-align:left;width:100%;font-weight:400}.pic{display:grid;place-items:center;width:100%;height:175px;background:#eef2ec;color:#678379;border-radius:11px;margin-bottom:12px;object-fit:contain}
+.card,.empty{background:#101010;border:1px solid #46391f;padding:14px;border-radius:18px;overflow-wrap:anywhere}
+.card>button{padding:0;border:0;text-align:left;width:100%;font-weight:400}.pic{display:grid;place-items:center;width:100%;height:175px;background:#060606;color:#e2b864;border-radius:11px;margin-bottom:12px;object-fit:contain}
 .empty{grid-column:1/-1;text-align:center;padding:46px 16px}.empty svg{width:76px;margin-bottom:10px}
-footer{padding:26px 0}dialog{border:none;border-radius:20px;padding:22px;width:min(520px,96%);color:inherit;overflow-wrap:anywhere}dialog::backdrop{background:#0b211ec2}
+footer{padding:26px 0}dialog{border:none;border-radius:20px;padding:22px;width:min(520px,96%);color:inherit;overflow-wrap:anywhere}dialog::backdrop{background:#000c}
 label{display:block;font-size:13px;font-weight:600}label input,label select{display:block;width:100%;margin-top:4px;font-size:16px;font-weight:400}
 form,.grid{display:grid;gap:13px}.grid{grid-template-columns:1fr 1fr}.grid>*{min-width:0}
-hr{border:none;border-top:1px solid #dae2db;margin:18px 0}.danger{color:#ae4031}.center{text-align:center}canvas{width:180px;image-rendering:pixelated}video{width:100%}#panel{margin-top:14px}
+hr{border:none;border-top:1px solid #46391f;margin:18px 0}.danger{color:#ff967c}.center{text-align:center}canvas{width:180px;image-rendering:pixelated}video{width:100%}#panel{margin-top:14px}
+
+:root{
+ color-scheme:dark;
+ --foil:linear-gradient(112deg,#ae7724 0%,#eac36a 21%,#fff5bf 34%,#e3b557 49%,#cf9838 63%,#f8da88 84%,#c38b31);
+ --glint:linear-gradient(110deg,#bf8a30,#ffdc80 23%,#fff7d4 36%,#d1a043 55%,#ffea9b 78%,#b77f23);
+ --onyx:linear-gradient(155deg,#1c1b19 0%,#0d0d0d 45%,#050505);
+}
+header{background:radial-gradient(ellipse at 75% -30%,#44321566,transparent 58%),#000}
+nav{padding-bottom:18px;border-bottom:1px solid;border-image:linear-gradient(90deg,#65471c,#f4d893,#775522,#2e220e) 1}
+h1,h2,.logo,#areas b,#quick strong{color:#f5ce75}
+h1{font-family:Georgia,serif;font-weight:500;letter-spacing:-.035em;font-size:clamp(46px,6vw,74px)}
+@supports (background-clip:text){
+ h1,.logo,#areas button:not(.active) b,#quick strong{background:var(--glint);background-clip:text;color:transparent;width:fit-content}
+ #quick strong{margin:auto}
+}
+button,.btn{color:#f3d48e;background:var(--onyx);transition:filter .15s,border-color .15s}
+button:hover:not(:disabled),.btn:hover{border-color:#f6cb74;filter:brightness(1.13)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #ffdc80;outline-offset:3px}
+#areas button{color:#f3e7d2;background:var(--onyx);box-shadow:inset 0 1px #ffffff0b}
+#areas button:hover{border-color:#cc9d4c}
+#areas .active,.mint,.green{
+ background:linear-gradient(180deg,#ffffff38,transparent 47%,#80460014 51%,transparent),var(--foil);
+ border:1px solid #f1ce7b;color:#160f03;font-weight:750;
+ box-shadow:inset 0 1px #fff3bd,inset 0 -2px #75491255,0 3px 20px #deac4514
+}
+#areas .active b{color:inherit}
+.card,.empty,dialog{background:linear-gradient(145deg,#131210,#090909 50%,#0d0c0a);border:1px solid #594421}
+.card>button{color:inherit;background:transparent}
+.empty{background:radial-gradient(ellipse at 50% 0%,#251c0c88,transparent 62%),#080808}
+.empty h3,.card h3,label{color:#f7d88e}
+input,select{background:#070707;color:#f8f2e6;accent-color:#e7bc65}
+input::placeholder{color:#aba597;opacity:1}
+input::file-selector-button{background:var(--foil);border:0;border-radius:6px;padding:8px;color:#0c0801;cursor:pointer}
+dialog{box-shadow:0 12px 64px #000b}
+#quick{background:#030303;border:1px solid #745827}
+#label canvas{display:block;margin:auto;background:#fff}
+#label canvas+br{display:none}
 @media(max-width:850px){#areas{grid-template-columns:repeat(3,1fr)}#areas button{padding:10px;font-size:13px}#areas b{font-size:20px}}
 @media(max-width:540px){#areas{grid-template-columns:1fr 1fr;gap:6px;margin-bottom:20px}#areas button{display:flex;justify-content:space-between;align-items:center;padding:10px 8px}#areas b{margin:0;font-size:16px}button,.btn{padding:10px;font-size:14px}.heading{margin-top:26px}#search{flex-basis:100%}.logo{font-size:16px}.grid{gap:8px}dialog{padding:16px}}
-@media print{body>*:not(dialog),dialog>*:not(#panel),#panel>*:not(#label){display:none!important}dialog{position:static;width:100%;max-height:none}dialog::backdrop{background:white}canvas{width:36mm}}
+@media print{body>*:not(dialog),dialog>*:not(#panel),#panel>*:not(#label){display:none!important}dialog{position:static;width:100%;max-height:none}body,dialog,dialog::backdrop,#label{background:white;color:black;border:0;box-shadow:none;color-scheme:light}canvas{width:36mm}}
 </style>
 <header><div class="wrap"><nav><div class="logo flex"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 3 37 12V28L20 37 3 28V12ZM3 12 20 21 37 12M20 21V37M12 8 29 17"/></svg>Studio Inventar</div><button onclick="backup()">Datensicherung</button></nav>
 <div class="flex spread heading"><div><div class="eyebrow">BESTANDSVERWALTUNG</div><h1>Inventar</h1></div><div class="flex"><button onclick="scan()">⊹ QR scannen</button><button class="mint" onclick="edit()">＋ Neuer Artikel</button></div></div></div></header>
@@ -1298,7 +1335,7 @@ const $=id=>document.getElementById(id), modal=$('modal'), panel=$('panel')
 const areas=['Alle Bereiche','Tattoo Fashion','I Got Piercings','Rock Cafe','Study Lounge','Mads Privat']
 let db,items=[],area=0,stream,logs=[]
 const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
-const box='<svg viewBox="0 0 80 80" width="56" fill="none" stroke="#1b5446" stroke-width="2.5" stroke-linejoin="round"><circle cx="40" cy="40" r="39" fill="#e1facf" stroke="none"/><path d="M17 28 40 17 63 28V52L40 64 17 52ZM17 28 40 40 63 28M40 40V64M28 22 51 34V44"/></svg>'
+const box='<svg viewBox="0 0 80 80" width="56" fill="none" stroke="#f3c66e" stroke-width="2.5" stroke-linejoin="round"><circle cx="40" cy="40" r="39" fill="#251c0c" stroke="none"/><path d="M17 28 40 17 63 28V52L40 64 17 52ZM17 28 40 40 63 28M40 40V64M28 22 51 34V44"/></svg>'
 function show(title,html){
  stopCamera();$('title').textContent=title;panel.innerHTML=html
  if(!modal.open)modal.showModal()
@@ -1378,7 +1415,7 @@ function detail(id,notice=""){
  const x=get(id)
  if(!x)return show('Artikel fehlt','Diese Nummer ist hier nicht gespeichert. Prüfe den Bereich und die Datensicherung auf diesem Gerät.')
  show(x.name,`<div><small>${areas[x.area]} · ${id}</small>
- <form id="quick" class="center" style="background:#edf6e7;border-radius:14px;padding:14px;margin:12px 0">
+ <form id="quick" class="center" style="border-radius:14px;padding:14px;margin:12px 0">
  <strong style="font-size:23px" aria-live="polite">${x.qty} Stück auf Lager</strong>
  <small class="${x.qty<=x.min?'danger':''}">${notice} Mindestbestand ${x.min}${x.qty<=x.min?' · Nachbestellen':''}</small>
  <div class="flex" style="justify-content:center;flex-wrap:nowrap">
