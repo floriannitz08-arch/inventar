@@ -185,10 +185,28 @@ video{width:100%;max-height:40vh}
 #shopTabs,.strip{display:flex;gap:8px;overflow:auto}
 #shopTabs:not(:empty){margin-top:22px}
 #shopTabs button{flex:none;padding:9px 16px}
-.locations{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:100%}
-.locations button{flex-direction:column;white-space:normal;line-height:1.3;gap:4px;padding:10px 6px;min-height:64px}
-.locations button.selected small{color:inherit}
-@media(max-width:850px){.locations{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#fashionPath:not(:empty){font-size:13px;color:var(--gold);margin-bottom:7px}
+#areas button[aria-expanded] svg:last-child{width:15px;height:15px;flex-shrink:0;transition:transform .18s}
+#areas button[aria-expanded=true] svg:last-child{transform:rotate(90deg)}
+#fashionMenu{border-left:1px solid #554125;padding-left:9px;margin-left:9px;min-width:0}
+#areas .branch{color:var(--gold);width:100%;font-weight:600}
+.branch svg:last-child{margin-left:auto}
+#areas .allFashion{font-size:12px;color:#b9b4a9;text-align:left;width:100%}
+.cabinets{display:grid;gap:4px;padding-left:8px}
+#areas .cabinets button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:9px 10px;gap:4px;line-height:1.35;white-space:normal}
+#areas .cabinets small{font-size:12px;color:#aaa69b}
+#areas .cabinets .active small{color:var(--gold)}
+@media(max-width:1050px){
+ #fashionMenu{grid-column:1/-1;grid-row:2;border:1px solid #433722;border-radius:14px;margin:0;padding:7px;background:#0d0c0a}
+ #areas .branch,#areas .allFashion{background:none;border:none}
+ .cabinets{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;padding:0 4px}
+}
+@media(max-width:730px){
+ #areas{display:block}
+ #areas>button{display:none}
+ #fashionMenu{margin-top:8px}
+ .cabinets{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
 #inventoryCategories .selected,#shopTabs .selected{color:var(--gold);background:#241e14;border-color:#967340}
 #shopTabs:not(:empty)+.tools{margin-top:12px}
 #chips{align-items:center}
@@ -217,9 +235,9 @@ summary{cursor:pointer}
 <div class="flex"><button aria-label="Inventurprotokoll" title="Inventurprotokoll" onclick="historyView()"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v5l3 2"/></svg><span>Protokoll</span></button><button aria-label="Datensicherung" title="Datensicherung" onclick="backup()"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15v5h16v-5M12 3v12m-5-5 5 5 5-5"/></svg><span>Datensicherung</span></button></div>
 </nav></header>
 <main class="wrap">
-<aside><h2 class="kicker">Bereiche</h2><div id="areas"></div><select id="mobileArea" aria-label="Bereich auswählen" onchange="choose(+this.value)"></select></aside>
+<aside><h2 class="kicker">Bereiche</h2><select id="mobileArea" aria-label="Bereich auswählen" onchange="choose(+this.value)"></select><div id="areas"></div></aside>
 <div>
-<div class="spread"><div><h1 id="heading">Inventar</h1><span id="summary" class="muted" aria-live="polite"></span></div>
+<div class="spread"><div><div id="fashionPath"></div><h1 id="heading">Inventar</h1><span id="summary" class="muted" aria-live="polite"></span></div>
 <div class="flex actions"><button onclick="scan()"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8V4h5m8 0h5v4M3 16v4h5m8 0h5v-4M7 8v8m4-8v8m3-8v8m3-8v8"/></svg>QR scannen</button><button class="green" onclick="edit()"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5v14"/></svg>Neuer Artikel</button></div></div>
 <div id="shopTabs"></div><div class="tools"><div class="search"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0Zm-2 5 6 6"/></svg><input type="search" id="search" enterkeyhint="search" aria-label="Artikel suchen" placeholder="Name, Farbe, Maß oder Nummer" oninput="render()"></div>
 <div class="control" id="filterWrap"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h3m4 0h11M3 17h11m4 0h3M10 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0Zm8 10a2 2 0 1 1-4 0 2 2 0 1 1 4 0Z"/></svg><select id="filter" aria-label="Bestand filtern" onchange="render()"><option>Alle Bestände</option><option>Nachbestellen</option><option>Ohne Bestand</option><option>Noch nicht gezählt</option></select></div></div>
@@ -9162,7 +9180,8 @@ function downloadGaps(){
 const photoOf=x=>x.photo??shopItemPhoto(x)??pictures[x.model]??'' 
 const attributes=x=>[x.size&&esc(x.size),x.color&&'Farbe '+esc(x.color),x.material&&'Material '+esc(x.material)].filter(Boolean).join(' · ')
 const product=x=>`<div class="product">${pic(x)}<div><small>${areas[x.area]}${shelfOf(x)>=0?" · "+shelves[shelfOf(x)]:""} · ${x.id}</small><b>${esc(x.size)||'Größe offen'}</b><span>Farbe <strong>${esc(x.color)||'–'}</strong></span><span>Material <strong>${esc(x.material)||'–'}</strong></span><small>${esc(x.place)}</small></div></div>`
-function choose(i){shelf=-1;shopMode=false;area=i;resetFilters()}
+let fashionOpen=false,piercingOpen=false
+function choose(i){fashionOpen=i===1;piercingOpen=false;shelf=-1;shopMode=false;area=i;resetFilters()}
 function resetFilters(){inventoryCategory='';$('search').value='';$('filter').selectedIndex=0;render()}
 function seed(){
  const ids=new Set(items.map(x=>x.id))
@@ -9245,17 +9264,34 @@ function shelfOf(x){
  return x.place===cabinet?shelves.slice(0,3).indexOf(x.kind):-1
 }
 function inShelf(x){const i=shelfOf(x);return shelf<0||(shelf===3?i>=0&&i<3:i===shelf)}
-function chooseShelf(i){area=1;shopMode=false;shelf=i;resetFilters()}
-function cabinetBar(el){
+function chooseShelf(i){fashionOpen=true;piercingOpen=true;area=1;shopMode=false;shelf=i;resetFilters()}
+function toggleFashion(){
+ if(area!==1||!fashionOpen)return choose(1)
+ fashionOpen=false;piercingOpen=false;render()
+}
+function togglePiercings(){
+ piercingOpen=!piercingOpen
+ render()
+}
+function fashionMenu(){
  const rows=items.filter(x=>shelfOf(x)>=0)
- function tile(i,label=shelves[i]){
+ function locationButton(i){
  const sub=rows.filter(x=>i===3?shelfOf(x)<3:shelfOf(x)===i),open=sub.filter(x=>x.qty===null).length
  const status=!sub.length?'Keine Artikel':open===sub.length?'Noch nicht gezählt':sub.reduce((n,x)=>n+(x.qty??0),0)+' Stück'+(open?' · '+open+' offen':'')
- return `<button aria-pressed="${shelf===i}" class="${shelf===i?'selected':''}" onclick="chooseShelf(${i})">${label}<small>${status}</small></button>`
+ const selected=i===3?shelf>=0&&shelf<=3:shelf===i
+ return `<button aria-pressed="${selected}" class="${selected?'active':''}" onclick="chooseShelf(${i})"><span>${placeFor(i)}</span><small>${status}</small></button>`
  }
- el.innerHTML=`<div class="spread" style="width:100%"><strong style="color:var(--gold)">Lagerorte</strong><button class="${shelf<0?'selected':''}" onclick="chooseShelf(-1)">Ganz Tattoo Fashion</button></div>
- <div class="locations">${[4,5,10,3,6,7,8,9].map(i=>tile(i,i===3?cabinet:shelves[i])).join('')}</div>
- ${shelf<4?'<strong style="color:var(--gold);margin-top:8px">'+cabinet+'</strong><div class="locations">'+[0,1,2,3].map(i=>tile(i)).join('')+'</div>':''}`
+ return `<div id="fashionMenu"><button class="branch" aria-expanded="${piercingOpen}" onclick="togglePiercings()">${icon('ring')}Piercings${icon('next')}</button>
+ ${piercingOpen?'<div class="cabinets">'+[3,10,4,5,6,7,8,9].map(locationButton).join('')+'</div>':''}
+ <button class="allFashion" onclick="choose(1)">Alle Artikel von Tattoo Fashion</button></div>`
+}
+function cabinetBar(el){
+ el.hidden=shelf<0||shelf>3
+ el.style.display=el.hidden?'none':'flex'
+ el.innerHTML=el.hidden?'':shelves.slice(0,4).map((label,i)=>{
+ const sub=items.filter(x=>shelfOf(x)>=0&&(i===3?shelfOf(x)<3:shelfOf(x)===i))
+ return `<button class="${i===shelf?'selected':''}" onclick="chooseShelf(${i})">${label} · ${sub.reduce((n,x)=>n+(x.qty??0),0)}</button>`
+ }).join('')
 }
 let inventoryCategory=''
 const inventoryCategories=['Ball · Kugeln','Labret','Barbell · Stäbe','Curved Barbell · Gebogene Stäbe','Horse Shoe · Hufeisen','Clicker','Ring','Belly Ring · Bauchnabelpiercings','Nose Screw · Nasenspiralen','PTFE','Push-in · Aufsätze','Dermal Anchor','Pendant · Anhänger','Zubehör','Sonstige']
@@ -9278,10 +9314,11 @@ function categoryBar(){
 }
 function render(){
  const counts=areas.map((a,i)=>items.filter(x=>!i||x.area===i).length)
- $('areas').innerHTML=areas.map((a,i)=>`<button aria-pressed="${area===i}" class="${i===area?'active':''}" onclick="choose(${i})">${icon(['all','ink','ring','coffee','book','user'][i])}${a}<b>${counts[i]}</b></button>`).join('')
+ $('areas').innerHTML=areas.map((a,i)=>`<button aria-pressed="${area===i}" class="${i===area?'active':''}" onclick="${i===1?'toggleFashion()':'choose('+i+')'}" ${i===1?'aria-expanded="'+(area===1&&fashionOpen)+'"':''}>${icon(['all','ink','ring','coffee','book','user'][i])}${a}<b>${counts[i]}</b>${i===1?icon('next'):''}</button>${i===1&&area===1&&fashionOpen?fashionMenu():''}`).join('')
  $('mobileArea').innerHTML=areas.map((a,i)=>`<option value="${i}" ${area===i?'selected':''}>${a} (${counts[i]})</option>`).join('')
+ $('fashionPath').textContent=area===1&&shelf>=0?'Tattoo Fashion  ›  Piercings':''
  shopControls();categoryBar();if(shopMode)return renderShop()
- $('heading').textContent=area?areas[area]:'Alle Artikel'
+ $('heading').textContent=area===1&&shelf>=0?placeFor(shelf):area?areas[area]:'Alle Artikel'
  const q=norm($('search').value.trim().split('#').pop()),f=$('filter').selectedIndex
  const list=items.filter(x=>(!area||x.area===area)&&(area!==1||inShelf(x))&&(area!==2||!inventoryCategory||inventoryType(x)===inventoryCategory)&&(!f||(f===1?low(x):f===2?x.qty===0:x.qty===null))&&q.split(/\s+/).every(t=>norm([x.id,x.name,x.kind,x.color,x.material,x.size,x.place,shelves[shelfOf(x)],x.notes].join(' ')).includes(t)))
  const byModel=new Map()
@@ -9376,7 +9413,7 @@ function edit(id,draft){
  if(!id&&get(y.id))return alert('Bitte erneut speichern.')
  submit.disabled=true
  if(await save([y,...items.filter(z=>z.id!==id)],id&&x.qty!==y.qty?record(x,y.qty):logs)){
- shelf=shelfOf(y)<0?-1:(area===1&&shelf===3&&shelfOf(y)<3?3:shelfOf(y));shopMode=false;area=y.area;currentGroup=null;resetFilters();detail(y.id)
+ shelf=shelfOf(y)<0?-1:(area===1&&shelf===3&&shelfOf(y)<3?3:shelfOf(y));if(y.area===1){fashionOpen=true;piercingOpen=shelf>=0}shopMode=false;area=y.area;currentGroup=null;resetFilters();detail(y.id)
  }else submit.disabled=false
  }
  if(id)$('remove').onclick=async()=>{if(confirm('Artikel und Foto löschen? Das Inventurprotokoll bleibt erhalten.')&&await save(items.filter(z=>z.id!==id)))modal.close()}
