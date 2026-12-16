@@ -9223,6 +9223,11 @@ async function seedCabinet(){
  const fresh=rows.filter((x,i)=>!get(x.id)&&!items.some(y=>shelfOf(y)===i)&&!logs.some(y=>y.id===x.id))
  return saveInitialRows(key,fresh)
 }
+const seedTriangle=()=>seedDisplay('piercingTriangleV1','Piercing Dreieck',[
+  ['ST-B6724AF1','Ringe',200],
+  ['ST-56AE28C7','Stäbe/Stecker',106],
+  ['ST-AD5E5B07','Bauchnabel',6]
+])
 const seedLeftDisplay=()=>seedDisplay('hangingLeftV1','Hängende Vitrine links',[
   ['ST-57FB937D','Nippel',11],
   ['ST-DB1D75E1','Nase',74],
@@ -9266,7 +9271,7 @@ async function start(){
  if(cache?.rows){shopRows=cache.rows;shopStatus='Gespeichert am '+cache.stamp}
  if(!await read('catalog1')){seed();if(!await save(items))return}
  if(!await read('shopStock20261214')){const imported=importShopStock();if(imported&&!await save(imported))return;await new Promise((ok,no)=>{const t=db.transaction('data','readwrite');t.objectStore('data').put(true,'shopStock20261214');t.oncomplete=ok;t.onabort=no})}
- if(!await seedCabinet()||!await seedRightDisplay()||!await seedLeftDisplay()||!await seedLowerRight()||!await seedUpperRight()||!await seedLowerLeft()||!await seedUpperLeft())return
+ if(!await seedCabinet()||!await seedRightDisplay()||!await seedLeftDisplay()||!await seedTriangle()||!await seedLowerRight()||!await seedUpperRight()||!await seedLowerLeft()||!await seedUpperLeft())return
  render();route()}
 }
 async function save(next,events=logs){
@@ -9498,7 +9503,7 @@ function detail(id,notice=""){
  for(let i=0;i<n;i++)for(let j=0;j<n;j++)if(qr.isDark(i,j))ctx.fillRect((j+4)*8,(i+4)*8,8,8)
 }
 function hosted(){return /^https?:/.test(location.protocol)&&location.href.split('#')[0].length<180}
-function route(){if(location.hash==='#vitrine-links'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(shelves.indexOf('Hängende Vitrine links'));return}if(location.hash==='#setzkasten-links-oben'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(shelves.indexOf('Setzkasten links oben'));return}if(location.hash==='#setzkasten-links-unten'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(shelves.indexOf('Setzkasten links unten'));return}if(location.hash==='#setzkasten-rechts-oben'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(shelves.indexOf('Setzkasten rechts oben'));return}if(location.hash==='#setzkasten-rechts-unten'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(shelves.indexOf('Setzkasten rechts unten'));return}if(location.hash==='#vitrine-rechts'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(shelves.indexOf('Hängende Vitrine rechts'));return}if(location.hash==='#tattoo-fashion'){history.replaceState(null,'',location.href.split('#')[0]);choose(1);return}if(location.hash==='#drehschrank'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(3);return}if(location.hash==="#shop"){history.replaceState(null,"",location.href.split("#")[0]);switchShop(true);return}if(location.hash){currentGroup=null;const id=location.hash.slice(1);history.replaceState(null,'',location.href.split('#')[0]);detail(id)}}
+function route(){if(location.hash==='#piercing-dreieck'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(shelves.indexOf('Piercing Dreieck'));return}if(location.hash==='#vitrine-links'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(shelves.indexOf('Hängende Vitrine links'));return}if(location.hash==='#setzkasten-links-oben'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(shelves.indexOf('Setzkasten links oben'));return}if(location.hash==='#setzkasten-links-unten'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(shelves.indexOf('Setzkasten links unten'));return}if(location.hash==='#setzkasten-rechts-oben'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(shelves.indexOf('Setzkasten rechts oben'));return}if(location.hash==='#setzkasten-rechts-unten'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(shelves.indexOf('Setzkasten rechts unten'));return}if(location.hash==='#vitrine-rechts'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(shelves.indexOf('Hängende Vitrine rechts'));return}if(location.hash==='#tattoo-fashion'){history.replaceState(null,'',location.href.split('#')[0]);choose(1);return}if(location.hash==='#drehschrank'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(3);return}if(location.hash==="#shop"){history.replaceState(null,"",location.href.split("#")[0]);switchShop(true);return}if(location.hash){currentGroup=null;const id=location.hash.slice(1);history.replaceState(null,'',location.href.split('#')[0]);detail(id)}}
 window.onhashchange=route
 document.addEventListener('visibilitychange',async()=>{
  if(!db||document.hidden||modal.open)return
