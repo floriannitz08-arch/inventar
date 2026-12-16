@@ -9221,6 +9221,24 @@ async function seedCabinet(){
  if(await read(key))return true
  const rows=[403,131,127].map((qty,i)=>({area:1,id:['ST-96CB8D51','ST-64BFC722','ST-A4135B0E'][i],name:shelves[i],kind:'Piercing',shelf:shelves[i],place:cabinet,qty,min:0,photo:'',notes:'Sammelbestand',size:'',material:'',color:''}))
  const fresh=rows.filter((x,i)=>!get(x.id)&&!items.some(y=>shelfOf(y)===i)&&!logs.some(y=>y.id===x.id))
+ return saveInitialRows(key,fresh)
+}
+async function seedRightDisplay(){
+ const key='hangingRightV1'
+ if(await read(key))return true
+ const place='Hängende Vitrine rechts'
+ const rows=[
+  ['ST-A2D14EB3','Zungenpiercing',60],
+  ['ST-56DADE3C','Lippenpiercing',68],
+  ['ST-1C7F842A','Bauchnabel',9],
+  ['ST-EC244AD2','Ohrstecker',76],
+  ['ST-1C33EBF7','Tunnel/Dehnstäbe',38]
+ ].map(([id,name,qty])=>({area:1,id,name,kind:'Piercing',shelf:place,place,qty,min:0,photo:'',notes:'Sammelbestand',size:'',material:'',color:''}))
+ const canonical=name=>norm(name).replace(/[^a-zäöüß0-9]/g,'')
+ const fresh=rows.filter(x=>!get(x.id)&&!logs.some(y=>y.id===x.id)&&!items.some(y=>shelfOf(y)===shelves.indexOf(place)&&canonical(y.name)===canonical(x.name)))
+ return saveInitialRows(key,fresh)
+}
+async function saveInitialRows(key,fresh){
  if(fresh.length&&!await save([...fresh,...items]))return false
  await new Promise((ok,no)=>{const t=db.transaction('data','readwrite');t.objectStore('data').put(true,key);t.oncomplete=ok;t.onabort=no})
  return true
@@ -9234,7 +9252,7 @@ async function start(){
  if(cache?.rows){shopRows=cache.rows;shopStatus='Gespeichert am '+cache.stamp}
  if(!await read('catalog1')){seed();if(!await save(items))return}
  if(!await read('shopStock20261214')){const imported=importShopStock();if(imported&&!await save(imported))return;await new Promise((ok,no)=>{const t=db.transaction('data','readwrite');t.objectStore('data').put(true,'shopStock20261214');t.oncomplete=ok;t.onabort=no})}
- if(!await seedCabinet())return
+ if(!await seedCabinet()||!await seedRightDisplay())return
  render();route()}
 }
 async function save(next,events=logs){
@@ -9466,7 +9484,7 @@ function detail(id,notice=""){
  for(let i=0;i<n;i++)for(let j=0;j<n;j++)if(qr.isDark(i,j))ctx.fillRect((j+4)*8,(i+4)*8,8,8)
 }
 function hosted(){return /^https?:/.test(location.protocol)&&location.href.split('#')[0].length<180}
-function route(){if(location.hash==='#tattoo-fashion'){history.replaceState(null,'',location.href.split('#')[0]);choose(1);return}if(location.hash==='#drehschrank'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(3);return}if(location.hash==="#shop"){history.replaceState(null,"",location.href.split("#")[0]);switchShop(true);return}if(location.hash){currentGroup=null;const id=location.hash.slice(1);history.replaceState(null,'',location.href.split('#')[0]);detail(id)}}
+function route(){if(location.hash==='#vitrine-rechts'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(shelves.indexOf('Hängende Vitrine rechts'));return}if(location.hash==='#tattoo-fashion'){history.replaceState(null,'',location.href.split('#')[0]);choose(1);return}if(location.hash==='#drehschrank'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(3);return}if(location.hash==="#shop"){history.replaceState(null,"",location.href.split("#")[0]);switchShop(true);return}if(location.hash){currentGroup=null;const id=location.hash.slice(1);history.replaceState(null,'',location.href.split('#')[0]);detail(id)}}
 window.onhashchange=route
 document.addEventListener('visibilitychange',async()=>{
  if(!db||document.hidden||modal.open)return
