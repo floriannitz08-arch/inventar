@@ -9257,6 +9257,76 @@ async function seedCase(key,place,id,qty,name='Piercings'){
  const existing=get(id)||logs.some(x=>x.id===id)||items.some(x=>shelfOf(x)===shelves.indexOf(place))
  return saveInitialRows(key,existing?[]:[{area:1,id,name,kind:'Piercing',shelf:place,place,qty,min:0,photo:'',notes:'Sammelbestand',size:'',material:'',color:''}])
 }
+async function seedColors(){
+ const key='tattooColorsV1',place='Farbe'
+ if(await read(key))return true
+ const entries=[
+  ["ST-F5E7E104", "Kuro Sumi", "Salmon"],
+  ["ST-5E99C72A", "Kuro Sumi", "Florentine Roof"],
+  ["ST-F94FF774", "Kuro Sumi", "Noble Pink"],
+  ["ST-315BD470", "Kuro Sumi", "Warrior Red"],
+  ["ST-C045B469", "Kuro Sumi", "Tyrian Purple"],
+  ["ST-CD107F7E", "Kuro Sumi", "Lilac Purple"],
+  ["ST-CF656803", "Kuro Sumi", "Peony Red"],
+  ["ST-E4414D67", "Kuro Sumi", "Alps Shadow"],
+  ["ST-7243DA5A", "Kuro Sumi", "Alps Ice Blue"],
+  ["ST-A2E963F0", "Kuro Sumi", "Provence Blue"],
+  ["ST-36D2B279", "Kuro Sumi", "Rosa Rosa"],
+  ["ST-27BDC386", "Kuro Sumi", "Atlantic"],
+  ["ST-19465E7C", "Kuro Sumi", "Lavender Scret"],
+  ["ST-55A9BB85", "Kuro Sumi", "Klein Blue"],
+  ["ST-33231E53", "Kuro Sumi", "Golden Lemon"],
+  ["ST-6B49B7A8", "Kuro Sumi", "Green Snake"],
+  ["ST-62E74E09", "Kuro Sumi", "Fir Green"],
+  ["ST-7D53B55C", "Kuro Sumi", "Loyal Gold"],
+  ["ST-CCA3B1CF", "Kuro Sumi", "Mork Brun"],
+  ["ST-5C8A38E0", "Kuro Sumi", "Purple Robe"],
+  ["ST-C6ED96D4", "Kuro Sumi", "Dolomite Grey"],
+  ["ST-F67E0BD0", "Kuro Sumi", "Swedish Brun"],
+  ["ST-F51B7C0A", "Kuro Sumi", "Goth Grey"],
+  ["ST-9D4CB0A3", "Kuro Sumi", "Shallow Green"],
+  ["ST-30485139", "Kuro Sumi", "Orange Orche"],
+  ["ST-3BC2871E", "Kuro Sumi", "Empire Red"],
+  ["ST-42EC8F50", "Kuro Sumi", "Grey Leaves"],
+  ["ST-AD0659BF", "Kuro Sumi", "Tulip Leaves"],
+  ["ST-EC5B3B9F", "Kuro Sumi", "Empire Sunset"],
+  ["ST-E61CACAD", "Kuro Sumi", "Clay Red"],
+  ["ST-9039AF4C", "World Famous Ink", "Medium Clay 1"],
+  ["ST-B0CFD490", "World Famous Ink", "Dark Teal 1"],
+  ["ST-4D36D6C8", "World Famous Ink", "Medium Pink"],
+  ["ST-802AFFFD", "World Famous Ink", "Pure Yellow"],
+  ["ST-FD43F171", "World Famous Ink", "Ghost Greywash"],
+  ["ST-227A84E7", "World Famous Ink", "Dark Red"],
+  ["ST-7891AE14", "World Famous Ink", "Bright Green"],
+  ["ST-ED670344", "Quantum", "Jersey Shore"],
+  ["ST-CF24733D", "Quantum", "Pickle Juice"],
+  ["ST-1954766A", "Quantum", "Mystique"],
+  ["ST-3C1A1AA9", "Quantum", "Lemonheads"],
+  ["ST-F1A4AC94", "Quantum", "Smiley Face"],
+  ["ST-B5DCB764", "Gen Z", "Lining Magenta"],
+  ["ST-01FC10B3", "Gen Z", "Lavender"],
+  ["ST-1E755D48", "Gen Z", "Just Pink"],
+  ["ST-508428DF", "Gen Z", "Creamsicle"],
+  ["ST-DDD9721D", "Dynamic", "Bright Orange"],
+  ["ST-AADD4123", "Dynamic", "Nude"],
+  ["ST-DCC8BF98", "Dynamic", "Brown"],
+  ["ST-3C76FE85", "Dynamic", "Azure Blue"],
+  ["ST-01248DCC", "Dynamic", "Mint"],
+  ["ST-B18E37FF", "Dynamic", "White Ultra"],
+  ["ST-A979F04C", "Dynamic", "Bright Withe"],
+  ["ST-D5827BBA", "Dynamic", "Ganga Black"],
+  ["ST-01983A52", "Eternal Ink", "Grass Green"],
+  ["ST-123DE44C", "Dynamic Ink", "Black"],
+  ["ST-EB038182", "I am Ink", "white"],
+  ["ST-C32054B9", "Dynamic Ink", "White"],
+  ["ST-BB59AC09", "Quantum", "Grey"]
+ ]
+ const clean=v=>norm(v).replace(/[^a-z0-9]/g,'')
+ const local=items.filter(x=>shelfOf(x)===shelves.indexOf(place))
+ const fresh=entries.filter(([id,brand,color])=>!get(id)&&!logs.some(y=>y.id===id)&&!local.some(x=>clean(x.name)===clean(brand+color)||(clean(x.name)===clean(brand)&&clean(x.color)===clean(color))))
+ .map(([id,brand,color])=>({id,name:brand+' · '+color,area:1,kind:place,shelf:place,place,size:'',qty:null,min:0,photo:'',notes:'',color,material:''}))
+ return saveInitialRows(key,fresh)
+}
 async function seedNeedles(){
  const key='tattooNeedlesV1',place='Nadeln'
  if(await read(key))return true
@@ -9401,7 +9471,7 @@ async function start(){
  if(cache?.rows){shopRows=cache.rows;shopStatus='Gespeichert am '+cache.stamp}
  if(!await read('catalog1')){seed();if(!await save(items))return}
  if(!await read('shopStock20261214')){const imported=importShopStock();if(imported&&!await save(imported))return;await new Promise((ok,no)=>{const t=db.transaction('data','readwrite');t.objectStore('data').put(true,'shopStock20261214');t.oncomplete=ok;t.onabort=no})}
- if(!await seedCabinet()||!await seedRightDisplay()||!await seedLeftDisplay()||!await seedTriangle()||!await seedLowerRight()||!await seedUpperRight()||!await seedLowerLeft()||!await seedUpperLeft()||!await seedLager()||!await seedNeedles())return
+ if(!await seedCabinet()||!await seedRightDisplay()||!await seedLeftDisplay()||!await seedTriangle()||!await seedLowerRight()||!await seedUpperRight()||!await seedLowerLeft()||!await seedUpperLeft()||!await seedLager()||!await seedNeedles()||!await seedColors())return
  render();route()}
 }
 async function save(next,events=logs){
@@ -9633,7 +9703,7 @@ function detail(id,notice=""){
  for(let i=0;i<n;i++)for(let j=0;j<n;j++)if(qr.isDark(i,j))ctx.fillRect((j+4)*8,(i+4)*8,8,8)
 }
 function hosted(){return /^https?:/.test(location.protocol)&&location.href.split('#')[0].length<180}
-function route(){if(location.hash==='#nadeln'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(shelves.indexOf('Nadeln'));return}if(location.hash==='#lager'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(shelves.indexOf('Lager'));return}if(location.hash==='#piercing-dreieck'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(shelves.indexOf('Piercing Dreieck'));return}if(location.hash==='#vitrine-links'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(shelves.indexOf('Hängende Vitrine links'));return}if(location.hash==='#setzkasten-links-oben'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(shelves.indexOf('Setzkasten links oben'));return}if(location.hash==='#setzkasten-links-unten'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(shelves.indexOf('Setzkasten links unten'));return}if(location.hash==='#setzkasten-rechts-oben'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(shelves.indexOf('Setzkasten rechts oben'));return}if(location.hash==='#setzkasten-rechts-unten'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(shelves.indexOf('Setzkasten rechts unten'));return}if(location.hash==='#vitrine-rechts'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(shelves.indexOf('Hängende Vitrine rechts'));return}if(location.hash==='#tattoo-fashion'){history.replaceState(null,'',location.href.split('#')[0]);choose(1);return}if(location.hash==='#drehschrank'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(3);return}if(location.hash==="#shop"){history.replaceState(null,"",location.href.split("#")[0]);switchShop(true);return}if(location.hash){currentGroup=null;const id=location.hash.slice(1);history.replaceState(null,'',location.href.split('#')[0]);detail(id)}}
+function route(){if(location.hash==='#farbe'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(shelves.indexOf('Farbe'));return}if(location.hash==='#nadeln'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(shelves.indexOf('Nadeln'));return}if(location.hash==='#lager'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(shelves.indexOf('Lager'));return}if(location.hash==='#piercing-dreieck'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(shelves.indexOf('Piercing Dreieck'));return}if(location.hash==='#vitrine-links'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(shelves.indexOf('Hängende Vitrine links'));return}if(location.hash==='#setzkasten-links-oben'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(shelves.indexOf('Setzkasten links oben'));return}if(location.hash==='#setzkasten-links-unten'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(shelves.indexOf('Setzkasten links unten'));return}if(location.hash==='#setzkasten-rechts-oben'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(shelves.indexOf('Setzkasten rechts oben'));return}if(location.hash==='#setzkasten-rechts-unten'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(shelves.indexOf('Setzkasten rechts unten'));return}if(location.hash==='#vitrine-rechts'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(shelves.indexOf('Hängende Vitrine rechts'));return}if(location.hash==='#tattoo-fashion'){history.replaceState(null,'',location.href.split('#')[0]);choose(1);return}if(location.hash==='#drehschrank'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(3);return}if(location.hash==="#shop"){history.replaceState(null,"",location.href.split("#")[0]);switchShop(true);return}if(location.hash){currentGroup=null;const id=location.hash.slice(1);history.replaceState(null,'',location.href.split('#')[0]);detail(id)}}
 window.onhashchange=route
 document.addEventListener('visibilitychange',async()=>{
  if(!db||document.hidden||modal.open)return
