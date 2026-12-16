@@ -185,7 +185,7 @@ video{width:100%;max-height:40vh}
 #shopTabs,.strip{display:flex;gap:8px;overflow:auto}
 #shopTabs:not(:empty){margin-top:22px}
 #shopTabs button{flex:none;padding:9px 16px}
-#shopTabs .selected{color:var(--gold);background:#241e14;border-color:#967340}
+#inventoryCategories .selected,#shopTabs .selected{color:var(--gold);background:#241e14;border-color:#967340}
 #shopTabs:not(:empty)+.tools{margin-top:12px}
 #chips{align-items:center}
 #chips small{font-size:13px}
@@ -9157,8 +9157,8 @@ function downloadGaps(){
 
 const photoOf=x=>x.photo??shopItemPhoto(x)??pictures[x.model]??'' 
 const attributes=x=>[x.size&&esc(x.size),x.color&&'Farbe '+esc(x.color),x.material&&'Material '+esc(x.material)].filter(Boolean).join(' · ')
-const product=x=>`<div class="product">${pic(x)}<div><small>${areas[x.area]} · ${x.id}</small><b>${esc(x.size)||'Größe offen'}</b><span>Farbe <strong>${esc(x.color)||'–'}</strong></span><span>Material <strong>${esc(x.material)||'–'}</strong></span><small>${esc(x.place)}</small></div></div>`
-function choose(i){shopMode=false;area=i;resetFilters()}
+const product=x=>`<div class="product">${pic(x)}<div><small>${areas[x.area]}${shelfOf(x)>=0?" · "+shelves[shelfOf(x)]:""} · ${x.id}</small><b>${esc(x.size)||'Größe offen'}</b><span>Farbe <strong>${esc(x.color)||'–'}</strong></span><span>Material <strong>${esc(x.material)||'–'}</strong></span><small>${esc(x.place)}</small></div></div>`
+function choose(i){shelf=-1;shopMode=false;area=i;resetFilters()}
 function resetFilters(){inventoryCategory='';$('search').value='';$('filter').selectedIndex=0;render()}
 function seed(){
  const ids=new Set(items.map(x=>x.id))
@@ -9219,6 +9219,23 @@ async function save(next,events=logs){
 const get=id=>items.find(x=>x.id===id)
 const pic=x=>photoOf(x)?`<img class="pic" referrerpolicy="no-referrer" src="${esc(photoOf(x))}" alt="Artikelfoto">`:`<div class="pic">${box}</div>`
 const norm=s=>String(s).toLowerCase().replaceAll('×','x').replaceAll('.',',').replace(/\s*x\s*/g,'x')
+const cabinet='Drehschrank Eingang',shelves=['Bauchnabel','Ring + Hufeisen','Stäbe + Stecker','Gesamt']
+let shelf=-1
+function shelfOf(x){
+ if(x.area!==1)return -1
+ const i=shelves.indexOf(x.shelf)
+ if(i>=0&&i<3)return i
+ return x.place===cabinet?shelves.slice(0,3).indexOf(x.kind):-1
+}
+function inShelf(x){const i=shelfOf(x);return shelf<0||(shelf===3?i>=0:i===shelf)}
+function chooseShelf(i){area=1;shopMode=false;shelf=i;resetFilters()}
+function cabinetBar(el){
+ const rows=items.filter(x=>shelfOf(x)>=0)
+ el.innerHTML='<div class="spread" style="width:100%"><strong style="color:var(--gold)">Drehschrank Eingang</strong><button class="'+(shelf<0?'selected':'')+'" onclick="chooseShelf(-1)">Ganz Tattoo Fashion</button></div>'+shelves.map((label,i)=>{
+ const sub=rows.filter(x=>i===3||shelfOf(x)===i),open=sub.filter(x=>x.qty===null).length
+ return '<button style="flex:1 1 145px" aria-pressed="'+(shelf===i)+'" class="'+(shelf===i?'selected':'')+'" onclick="chooseShelf('+i+')">'+label+'<small>'+sub.reduce((n,x)=>n+(x.qty??0),0)+' Stück'+(open?' · '+open+' offen':'')+'</small></button>'
+ }).join('')
+}
 let inventoryCategory=''
 const inventoryCategories=['Ball · Kugeln','Labret','Barbell · Stäbe','Curved Barbell · Gebogene Stäbe','Horse Shoe · Hufeisen','Clicker','Ring','Belly Ring · Bauchnabelpiercings','Nose Screw · Nasenspiralen','PTFE','Push-in · Aufsätze','Dermal Anchor','Pendant · Anhänger','Zubehör','Sonstige']
 function inventoryType(x){
@@ -9232,8 +9249,9 @@ function setInventoryCategory(i){inventoryCategory=i<0?'':inventoryCategories[i]
 function categoryBar(){
  let el=$('inventoryCategories')
  if(!el){el=document.createElement('div');el.id='inventoryCategories';el.style.cssText='display:flex;flex-wrap:wrap;gap:8px;margin:12px 0';$('list').before(el)}
- el.hidden=area!==2||shopMode;el.style.display=el.hidden?'none':'flex'
+ el.hidden=(area!==2&&area!==1)||shopMode;el.style.display=el.hidden?'none':'flex'
  if(el.hidden)return
+ if(area===1)return cabinetBar(el)
  const rows=items.filter(x=>x.area===2)
  el.innerHTML=[['Alle',-1,rows.length],...inventoryCategories.map((c,i)=>[c,i,rows.filter(x=>inventoryType(x)===c).length]).filter(x=>x[2])].map(([c,i,n])=>'<button class="'+((i<0?!inventoryCategory:inventoryCategory===c)?'selected':'')+'" onclick="setInventoryCategory('+i+')">'+esc(c)+' · '+n+'</button>').join('')
 }
@@ -9244,10 +9262,10 @@ function render(){
  shopControls();categoryBar();if(shopMode)return renderShop()
  $('heading').textContent=area?areas[area]:'Alle Artikel'
  const q=norm($('search').value.trim().split('#').pop()),f=$('filter').selectedIndex
- const list=items.filter(x=>(!area||x.area===area)&&(area!==2||!inventoryCategory||inventoryType(x)===inventoryCategory)&&(!f||(f===1?low(x):f===2?x.qty===0:x.qty===null))&&q.split(/\s+/).every(t=>norm([x.id,x.name,x.kind,x.color,x.material,x.size,x.place,x.notes].join(' ')).includes(t)))
+ const list=items.filter(x=>(!area||x.area===area)&&(area!==1||inShelf(x))&&(area!==2||!inventoryCategory||inventoryType(x)===inventoryCategory)&&(!f||(f===1?low(x):f===2?x.qty===0:x.qty===null))&&q.split(/\s+/).every(t=>norm([x.id,x.name,x.kind,x.color,x.material,x.size,x.place,shelves[shelfOf(x)],x.notes].join(' ')).includes(t)))
  const byModel=new Map()
  for(const x of list){
-  const k=x.shop?JSON.stringify([x.area,x.shop]):x.model==null?x.id:JSON.stringify([x.area,x.model,x.name,x.photo??''])
+  const k=shelfOf(x)>=0?x.id:x.shop?JSON.stringify([x.area,x.shop]):x.model==null?x.id:JSON.stringify([x.area,x.model,x.name,x.photo??''])
   if(!byModel.has(k))byModel.set(k,[])
   byModel.get(k).push(x)
  }
@@ -9259,7 +9277,7 @@ function render(){
  $('list').innerHTML=groups.map((g,i)=>{
  const x=g[0],many=g.length>1,open=g.filter(z=>z.qty===null).length,total=g.reduce((n,z)=>n+(z.qty??0),0)
  const info=many?g.length+' Varianten · '+[...new Set(g.map(v=>v.material).filter(Boolean))].map(esc).join(', '):attributes(x)
- return `<article class="card"><button class="open" onclick="openGroup(${i})">${pic(x)}<span class="info"><small>${areas[x.area]}${x.place&&!many?' · '+esc(x.place):''}</small><b>${esc(x.name)}</b><span class="line">${info}</span></span><span class="stock ${open===g.length?'unknown':''}">${open===g.length?'Noch nicht gezählt':total+' Stück'}${open&&open!==g.length?'<small>'+open+' offen</small>':''}${g.some(low)?'<small class="danger">Nachbestellen</small>':''}</span>${icon('next')}</button>${many?'':`<button onclick="currentGroup=null;count('${x.id}')">Zählen</button><button onclick="openGroup(${i})">QR & Details</button>`}</article>`
+ return `<article class="card"><button class="open" onclick="openGroup(${i})">${pic(x)}<span class="info"><small>${areas[x.area]}${shelfOf(x)>=0?" · "+shelves[shelfOf(x)]:""}${x.place&&!many?' · '+esc(x.place):''}</small><b>${esc(x.name)}</b><span class="line">${info}</span></span><span class="stock ${open===g.length?'unknown':''}">${open===g.length?'Noch nicht gezählt':total+' Stück'}${open&&open!==g.length?'<small>'+open+' offen</small>':''}${g.some(low)?'<small class="danger">Nachbestellen</small>':''}</span>${icon('next')}</button>${many?'':`<button onclick="currentGroup=null;count('${x.id}')">Zählen</button><button onclick="openGroup(${i})">QR & Details</button>`}</article>`
  }).join('')||`<div class="empty">${box}<h3>${q||f?'Keine Treffer':'Noch keine Artikel'}</h3><p class="muted">${q||f?'Setze die Suche und den Filter zurück.':'Lege den ersten Artikel mit Foto und Bestand an.'}</p>${q||f?'<button onclick="resetFilters()">Filter zurücksetzen</button>':'<button class="green" onclick="edit()">＋ Artikel anlegen</button>'}</div>`
 }
 function openGroup(i){
@@ -9286,9 +9304,10 @@ function variantRows(){
 const field=(key,label,value='',attrs='')=>`<label>${label}<input id="${key}" value="${esc(value)}" ${attrs}></label>`
 const number='type="number" inputmode="numeric" min="0" max="9999999" required'
 function edit(id,draft){
- const x=get(id)||draft||{area:area||1,qty:0,min:0,photo:''}
+ const x=get(id)||draft||{area:area||1,shelf:area===1&&shelf>=0&&shelf<3?shelves[shelf]:'',place:area===1&&shelf>=0?cabinet:'',qty:area===1&&shelf>=0?null:0,min:0,photo:''}
  show(id?'Artikel bearbeiten':'Neuer Artikel',`<form id="article">
  <label>Bereich<select id="group">${areas.slice(1).map((a,i)=>`<option value="${i+1}" ${x.area===i+1?'selected':''}>${a}</option>`).join('')}</select></label>
+ <label id="shelfWrap">Drehschrank Eingang<select id="shelf"><option value="">Keine Zuordnung</option>${shelves.slice(0,3).map((label,i)=>`<option ${shelfOf(x)===i?'selected':''}>${label}</option>`).join('')}</select></label>
  ${field('name','Artikelname',x.name,'required maxlength="100" placeholder="z. B. Labret mit Kristall"')}
  <div class="grid">${field('color','Farbe',x.color,'placeholder="Gold"')}${field('kind','Kategorie',x.kind,'placeholder="Piercing"')}${field('material','Material',x.material,'placeholder="Titan"')}
  ${field('size','Stärke / Größe',x.size,'placeholder="1,2 × 8 mm"')}
@@ -9315,17 +9334,28 @@ function edit(id,draft){
  }catch{alert('Foto konnte nicht geladen werden. Bitte JPEG oder PNG auswählen.')}
  finally{submit.disabled=input.disabled=false}
  }
+ const updateShelf=()=>{
+ const active=+$('group').value===1
+ $('shelfWrap').style.display=active?'':'none'
+ $('shelf').required=active&&!id&&area===1&&shelf>=0
+ if(active&&$('shelf').value&&!$('place').value)$('place').value=cabinet
+ if((!active||!$('shelf').value)&&$('place').value===cabinet)$('place').value=''
+ }
+ $('group').onchange=$('shelf').onchange=updateShelf
+ $('shelfWrap').style.display=x.area===1?'':'none'
+ $('shelf').required=x.area===1&&!id&&area===1&&shelf>=0
  $('article').onsubmit=async e=>{
  e.preventDefault();if(submit.disabled)return
  const y={shop:x.shop,variant:x.variant,model:x.model,id:id||'ST-'+Array.from(crypto.getRandomValues(new Uint8Array(4)),n=>n.toString(16).padStart(2,'0')).join('').toUpperCase(),area:+$('group').value,qty:$('qty').value===''?null:+$('qty').value,min:+$('min').value,photo}
  for(const key of ['name','color','kind','material','size','place','notes'])y[key]=$(key).value.trim()
+ if(y.area===1)y.shelf=$('shelf').value
  if(photo===pictures[x.model]||safePic(photo))delete y.photo
  if(y.shop&&items.some(v=>v.id!==id&&v.shop===y.shop&&v.color===y.color&&v.material===y.material&&v.size===y.size&&v.variant===y.variant))return alert('Diese Shopvariante ist schon im Bestand.')
  if(!y.name)return alert('Bitte einen Namen eingeben.')
  if(!id&&get(y.id))return alert('Bitte erneut speichern.')
  submit.disabled=true
  if(await save([y,...items.filter(z=>z.id!==id)],id&&x.qty!==y.qty?record(x,y.qty):logs)){
- shopMode=false;area=y.area;currentGroup=null;resetFilters();detail(y.id)
+ shelf=shelfOf(y)<0?-1:(area===1&&shelf===3?3:shelfOf(y));shopMode=false;area=y.area;currentGroup=null;resetFilters();detail(y.id)
  }else submit.disabled=false
  }
  if(id)$('remove').onclick=async()=>{if(confirm('Artikel und Foto löschen? Das Inventurprotokoll bleibt erhalten.')&&await save(items.filter(z=>z.id!==id)))modal.close()}
@@ -9371,7 +9401,7 @@ function detail(id,notice=""){
  for(let i=0;i<n;i++)for(let j=0;j<n;j++)if(qr.isDark(i,j))ctx.fillRect((j+4)*8,(i+4)*8,8,8)
 }
 function hosted(){return /^https?:/.test(location.protocol)&&location.href.split('#')[0].length<180}
-function route(){if(location.hash==="#shop"){history.replaceState(null,"",location.href.split("#")[0]);switchShop(true);return}if(location.hash){currentGroup=null;const id=location.hash.slice(1);history.replaceState(null,'',location.href.split('#')[0]);detail(id)}}
+function route(){if(location.hash==='#drehschrank'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(3);return}if(location.hash==="#shop"){history.replaceState(null,"",location.href.split("#")[0]);switchShop(true);return}if(location.hash){currentGroup=null;const id=location.hash.slice(1);history.replaceState(null,'',location.href.split('#')[0]);detail(id)}}
 window.onhashchange=route
 document.addEventListener('visibilitychange',async()=>{
  if(!db||document.hidden||modal.open)return
@@ -9400,7 +9430,7 @@ function backup(){
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({version:1,items:items.map(x=>({...x,photo:x.shop?(x.photo??''):photoOf(x)})),logs})],{type:'application/json'}));a.download='Studio-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
  $('restore').onchange=async e=>{
  try{
- const b=JSON.parse(await e.target.files[0].text()),num=n=>Number.isSafeInteger(n)&&n>=0,valid=x=>/^ST-[A-F0-9]{8}$/.test(x.id)&&num(x.area)&&x.area>0&&x.area<=5&&(x.qty===null||num(x.qty))&&typeof x.name==='string'
+ const b=JSON.parse(await e.target.files[0].text()),num=n=>Number.isSafeInteger(n)&&n>=0,valid=x=>/^(?:ST-[A-F0-9]{8}|WC-[a-z0-9-]+-(?:single|[0-9]+))$/.test(x.id)&&num(x.area)&&x.area>0&&x.area<=5&&(x.qty===null||num(x.qty))&&typeof x.name==='string'
  if(b.version!==1||!Array.isArray(b.items)||!Array.isArray(b.logs)||!b.items.every(x=>valid(x)&&num(x.min)&&typeof x.photo==='string'&&(!x.photo||/^data:image\/jpeg;base64,[a-zA-Z0-9+/=]+$/.test(x.photo)))||new Set(b.items.map(x=>x.id)).size!==b.items.length||!b.logs.every(x=>valid(x)&&(x.before===null||num(x.before))&&Number.isFinite(Date.parse(x.date))))throw Error()
  for(const x of b.items){if(!Number.isInteger(x.model)||x.model<0||x.model>=models.length)delete x.model;if(x.photo===pictures[x.model]||x.shop&&!x.photo)delete x.photo}
  if(confirm('Alle lokalen Daten durch '+b.items.length+' Artikel aus der Sicherung ersetzen?')&&await save(b.items,b.logs))modal.close()
@@ -9412,7 +9442,7 @@ modal.onclose=stopCamera
 async function scan(){
  currentGroup=null
  show('QR scannen',`<video muted playsinline id="camera" autoplay></video><p id="status">Kamera wird gestartet …</p><form id="manual">${field('code','Artikelnummer oder gescannter Link','','required placeholder="ST-…"')}<button class="green">Artikel öffnen</button></form>`)
- const video=$('camera'),status=$('status'),openCode=s=>detail(s.trim().split('#').pop().toUpperCase())
+ const video=$('camera'),status=$('status'),openCode=s=>{const code=s.trim().split('#').pop();detail(get(code)?code:code.toUpperCase())}
  $('manual').onsubmit=e=>{e.preventDefault();openCode($('code').value)}
  try{
  const detector=new BarcodeDetector({formats:['qr_code']})
