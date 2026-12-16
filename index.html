@@ -9257,6 +9257,71 @@ async function seedCase(key,place,id,qty,name='Piercings'){
  const existing=get(id)||logs.some(x=>x.id===id)||items.some(x=>shelfOf(x)===shelves.indexOf(place))
  return saveInitialRows(key,existing?[]:[{area:1,id,name,kind:'Piercing',shelf:place,place,qty,min:0,photo:'',notes:'Sammelbestand',size:'',material:'',color:''}])
 }
+async function seedLager(){
+ const key='lagerFlensburgV1',place='Lager'
+ if(await read(key))return true
+ const entries=[
+  ["ST-8A80E9D4", "Bodenreiniger", "10 Liter", 0, ""],
+  ["ST-84298C8A", "Enzymreiniger", "1.000 g", 1, ""],
+  ["ST-C3C3A4D3", "Müllbeutel", "Klein", 0, ""],
+  ["ST-B562DF99", "Müllbeutel", "Groß", 2, ""],
+  ["ST-A7D1C68A", "Handschuhe", "M", 5, ""],
+  ["ST-ED6C716E", "Handschuhe", "L", 5, ""],
+  ["ST-01030C81", "Handschuhe", "XS", 0, ""],
+  ["ST-6FCCC176", "Handschuhe", "S", 9, ""],
+  ["ST-B5B1E002", "Griptape", "Einzeln", 36, ""],
+  ["ST-BC3602EA", "Zewa", "Packung", 2, ""],
+  ["ST-C0CBFEC9", "Backcover/ Rollen", "Einzeln", 4, ""],
+  ["ST-32BB1B98", "Destilliertes Wasser", "2 Liter", 2, ""],
+  ["ST-28B16F32", "Cups 11 mm", "Einzeln", null, "Menge prüfen. Originalwert in der Tabelle „863421“."],
+  ["ST-93C30074", "Griffstücke", "Einzeln", 11, ""],
+  ["ST-4DBDE94F", "Reinigungstücher", "Einzeln", 0, ""],
+  ["ST-7A25A13C", "Piercingnadel 16 G", "Einzeln", 0, ""],
+  ["ST-93811308", "Piercingnadel 18 G", "Einzeln", 0, ""],
+  ["ST-FE439E68", "Piercingnadel 14 G", "Einzeln", 0, ""],
+  ["ST-8C808962", "Schlauchflaschen", "Einzeln", 5, ""],
+  ["ST-117CC66B", "Holzspachtel", "Packung", 2, ""],
+  ["ST-864E064F", "Hautstifte", "Einzeln", 27, ""],
+  ["ST-2B64FF0A", "Tattoo-Creme", "Einzeln", 25, ""],
+  ["ST-D118B6B8", "Destilierte Zangen", "Einzeln", 18, ""],
+  ["ST-9CB50BFB", "Alufolie", "Rolle", 1, ""],
+  ["ST-85928EE5", "Tape", "Einzeln", 49, ""],
+  ["ST-2D65FBD1", "Frischhaltefolie", "Einzeln", 2, ""],
+  ["ST-4E6E41D4", "Melkfett", "Einzeln", 1, ""],
+  ["ST-6F694D5C", "Dettol", "Einzeln", 0, ""],
+  ["ST-CEB54889", "Test Haut", "Einzeln", 0, ""],
+  ["ST-AC3A1887", "Wundversorgung", "Packung", 1, ""],
+  ["ST-FDD0BC53", "Wattepads", "Packung", 0, ""],
+  ["ST-CA637CA0", "Stencil Stuff", "Einzeln", 0, ""],
+  ["ST-164BDCFC", "Gummibänder", "Packung", 0, ""],
+  ["ST-13802185", "Cups 9 mm", "Einzeln", 500, ""],
+  ["ST-717F4B18", "Cups 12 mm", "Einzeln", 800, ""],
+  ["ST-F7383761", "Teebaumöl", "Fläschchen", 0, ""],
+  ["ST-9139ECB5", "Vaseline", "1 kg", 2, ""],
+  ["ST-7E017015", "Maschinen Bags", "Packung", 5, ""],
+  ["ST-4D3705F7", "Desinfektion", "5 Liter", 1, ""],
+  ["ST-C3295DCB", "Desinfektion", "1 Liter", 0, ""],
+  ["ST-F071386C", "Piercing Desinfektion", "1 Liter Konzentrat", 1, ""],
+  ["ST-4101E894", "Coronatest", "Einzeln", 17, ""],
+  ["ST-555ED50E", "Stencilpapier", "Thermo", 177, ""],
+  ["ST-C432B7E8", "Stencilpapier", "Hand", 1, ""],
+  ["ST-4E943961", "Nadeleimer", "Einzeln", 1, ""],
+  ["ST-79A11E10", "Bottle Bags", "Packung", 5, ""],
+  ["ST-465E3BB0", "Clipcord sleeves", "Packung", 2, ""],
+  ["ST-DBC5C736", "Des. Tücher", "Einzeln", 0, ""],
+  ["ST-2C3FDFE7", "Greensoap", "Einzeln", 2, ""],
+  ["ST-A6972426", "Q Tips", "Packung", 0, ""],
+  ["ST-B40BC9F6", "Flüssigseife", "10 Liter", 1, ""],
+  ["ST-6588B37F", "Tattoopflaster", "Packung", 0, ""],
+  ["ST-7A9874E4", "Zahnaufhellung", "Packung", 5, ""],
+  ["ST-5BF2D2A4", "DipCaps", "Packung", 3, ""]
+ ]
+ const rows=entries.map(([id,name,size,qty,notes])=>({area:1,id,name,size,qty,notes,kind:'Lager',shelf:place,place,min:0,photo:'',material:'',color:''}))
+ const clean=s=>norm(s).replace(/[^a-zäöüß0-9]/g,'')
+ const local=items.filter(x=>shelfOf(x)===shelves.indexOf(place))
+ const fresh=rows.filter(x=>!get(x.id)&&!logs.some(y=>y.id===x.id)&&!local.some(y=>clean(y.name)===clean(x.name)&&clean(y.size)===clean(x.size)))
+ return saveInitialRows(key,fresh)
+}
 async function saveInitialRows(key,fresh){
  if(fresh.length&&!await save([...fresh,...items]))return false
  await new Promise((ok,no)=>{const t=db.transaction('data','readwrite');t.objectStore('data').put(true,key);t.oncomplete=ok;t.onabort=no})
@@ -9271,7 +9336,7 @@ async function start(){
  if(cache?.rows){shopRows=cache.rows;shopStatus='Gespeichert am '+cache.stamp}
  if(!await read('catalog1')){seed();if(!await save(items))return}
  if(!await read('shopStock20261214')){const imported=importShopStock();if(imported&&!await save(imported))return;await new Promise((ok,no)=>{const t=db.transaction('data','readwrite');t.objectStore('data').put(true,'shopStock20261214');t.oncomplete=ok;t.onabort=no})}
- if(!await seedCabinet()||!await seedRightDisplay()||!await seedLeftDisplay()||!await seedTriangle()||!await seedLowerRight()||!await seedUpperRight()||!await seedLowerLeft()||!await seedUpperLeft())return
+ if(!await seedCabinet()||!await seedRightDisplay()||!await seedLeftDisplay()||!await seedTriangle()||!await seedLowerRight()||!await seedUpperRight()||!await seedLowerLeft()||!await seedUpperLeft()||!await seedLager())return
  render();route()}
 }
 async function save(next,events=logs){
@@ -9503,7 +9568,7 @@ function detail(id,notice=""){
  for(let i=0;i<n;i++)for(let j=0;j<n;j++)if(qr.isDark(i,j))ctx.fillRect((j+4)*8,(i+4)*8,8,8)
 }
 function hosted(){return /^https?:/.test(location.protocol)&&location.href.split('#')[0].length<180}
-function route(){if(location.hash==='#piercing-dreieck'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(shelves.indexOf('Piercing Dreieck'));return}if(location.hash==='#vitrine-links'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(shelves.indexOf('Hängende Vitrine links'));return}if(location.hash==='#setzkasten-links-oben'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(shelves.indexOf('Setzkasten links oben'));return}if(location.hash==='#setzkasten-links-unten'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(shelves.indexOf('Setzkasten links unten'));return}if(location.hash==='#setzkasten-rechts-oben'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(shelves.indexOf('Setzkasten rechts oben'));return}if(location.hash==='#setzkasten-rechts-unten'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(shelves.indexOf('Setzkasten rechts unten'));return}if(location.hash==='#vitrine-rechts'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(shelves.indexOf('Hängende Vitrine rechts'));return}if(location.hash==='#tattoo-fashion'){history.replaceState(null,'',location.href.split('#')[0]);choose(1);return}if(location.hash==='#drehschrank'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(3);return}if(location.hash==="#shop"){history.replaceState(null,"",location.href.split("#")[0]);switchShop(true);return}if(location.hash){currentGroup=null;const id=location.hash.slice(1);history.replaceState(null,'',location.href.split('#')[0]);detail(id)}}
+function route(){if(location.hash==='#lager'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(shelves.indexOf('Lager'));return}if(location.hash==='#piercing-dreieck'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(shelves.indexOf('Piercing Dreieck'));return}if(location.hash==='#vitrine-links'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(shelves.indexOf('Hängende Vitrine links'));return}if(location.hash==='#setzkasten-links-oben'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(shelves.indexOf('Setzkasten links oben'));return}if(location.hash==='#setzkasten-links-unten'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(shelves.indexOf('Setzkasten links unten'));return}if(location.hash==='#setzkasten-rechts-oben'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(shelves.indexOf('Setzkasten rechts oben'));return}if(location.hash==='#setzkasten-rechts-unten'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(shelves.indexOf('Setzkasten rechts unten'));return}if(location.hash==='#vitrine-rechts'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(shelves.indexOf('Hängende Vitrine rechts'));return}if(location.hash==='#tattoo-fashion'){history.replaceState(null,'',location.href.split('#')[0]);choose(1);return}if(location.hash==='#drehschrank'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(3);return}if(location.hash==="#shop"){history.replaceState(null,"",location.href.split("#")[0]);switchShop(true);return}if(location.hash){currentGroup=null;const id=location.hash.slice(1);history.replaceState(null,'',location.href.split('#')[0]);detail(id)}}
 window.onhashchange=route
 document.addEventListener('visibilitychange',async()=>{
  if(!db||document.hidden||modal.open)return
