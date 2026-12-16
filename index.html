@@ -3094,7 +3094,14 @@ const variants=[
 const iconPaths={"history": "M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v5l3 2", "backup": "M4 15v5h16v-5M12 3v12m-5-5 5 5 5-5", "scan": "M3 8V4h5m8 0h5v4M3 16v4h5m8 0h5v-4M7 8v8m4-8v8m3-8v8m3-8v8", "add": "M5 12h14M12 5v14", "search": "M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0Zm-2 5 6 6", "filter": "M3 7h3m4 0h11M3 17h11m4 0h3M10 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0Zm8 10a2 2 0 1 1-4 0 2 2 0 1 1 4 0Z", "device": "M6 3h12q2 0 2 2v14q0 2-2 2H6q-2 0-2-2V5q0-2 2-2M11 18h2", "close": "M6 6l12 12M6 18 18 6", "all": "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z", "ink": "m3 21 3-9L16 2l6 6-10 10-9 3Zm0 0 7-7m3-9 6 6", "ring": "M8 4a9 9 0 1 0 8 0M10 4a2 2 0 1 1-4 0 2 2 0 1 1 4 0Zm8 0a2 2 0 1 1-4 0 2 2 0 1 1 4 0Z", "coffee": "M3 8h14v6a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6ZM17 9h2a3 3 0 0 1 0 6h-2M7 2v2m4-2v2m4-2v2", "book": "M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14", "user": "M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM4 21a8 7 0 0 1 16 0", "next": "m9 6 6 6-6 6"}
 const icon=key=>`<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${iconPaths[key]}"/></svg>`
 let revision=0,db,items=[],area=0,stream,logs=[],groups=[],currentGroup=null
-const stock=x=>x.qty===null?'Noch nicht gezählt':x.qty+' Stück'
+const unitOf=x=>x.area===3&&['Karton','Packung'].includes(x.size)?x.size:'Stück'
+const amountText=(x,n)=>n+' '+(Math.abs(n)===1?unitOf(x):unitOf(x)==='Karton'?'Kartons':unitOf(x)==='Packung'?'Packungen':'Stück')
+function stockTotal(list){
+ const totals=new Map()
+ for(const x of list)if(x.qty!==null)totals.set(unitOf(x),(totals.get(unitOf(x))||0)+x.qty)
+ return [...totals].map(([size,n])=>amountText({area:3,size},n)).join(' · ')||'0 Stück'
+}
+const stock=x=>x.qty===null?'Noch nicht gezählt':amountText(x,x.qty)
 const low=x=>x.qty!==null&&x.qty<=x.min
 const shopBase=[
  {
@@ -9257,6 +9264,55 @@ async function seedCase(key,place,id,qty,name='Piercings'){
  const existing=get(id)||logs.some(x=>x.id===id)||items.some(x=>shelfOf(x)===shelves.indexOf(place))
  return saveInitialRows(key,existing?[]:[{area:1,id,name,kind:'Piercing',shelf:place,place,qty,min:0,photo:'',notes:'Sammelbestand',size:'',material:'',color:''}])
 }
+async function seedRockCafe(){
+ const key='rockCafeLagerV1'
+ if(await read(key))return true
+ const entries=[
+  ["ST-46A09065", "Garderobenhaken", 1, "Stück"],
+  ["ST-5422508B", "Rock Cafe Karten", 1, "Karton"],
+  ["ST-764C3219", "Thermorollen Groß", 2, "Karton"],
+  ["ST-14B83069", "Thermorollen Klein", 4, "Packung"],
+  ["ST-72ED4092", "Duni Lichter", 1, "Karton"],
+  ["ST-F0BB6677", "Lichterkette Außen", 2, "Stück"],
+  ["ST-DAC9455C", "LED Spots", 2, "Stück"],
+  ["ST-A6487FA0", "Shur Microphone", 1, "Stück"],
+  ["ST-6297662A", "Netzadapter", 11, "Stück"],
+  ["ST-03950C75", "Handyhalter", 2, "Stück"],
+  ["ST-CDE3FCA7", "Handyhüllen", 3, "Stück"],
+  ["ST-B1831859", "Shark Scan one", 1, "Stück"],
+  ["ST-C4494AD2", "IGP Banner", 0, "Stück"],
+  ["ST-45D7D289", "Glühbirne „Flamme“", 6, "Stück"],
+  ["ST-0C3609FF", "Kondenzpumpe", 0, "Stück"],
+  ["ST-1022B496", "Batterien Größe D", 1, "Karton"],
+  ["ST-50CA39E7", "Kaffeebecher", 1, "Karton"],
+  ["ST-F0E63BE4", "Sandsäcke", 3, "Stück"],
+  ["ST-3340F5FD", "Seifenspender", 3, "Stück"],
+  ["ST-7320B912", "USB Interface", 4, "Stück"],
+  ["ST-F0E5AD55", "Hitzemessgerät", 1, "Stück"],
+  ["ST-B6850AA8", "SM 8/2 Light Desk", 1, "Stück"],
+  ["ST-487AC9F1", "Balkonlicht", 1, "Stück"],
+  ["ST-49041554", "HDMI Video Kabel", 1, "Stück"],
+  ["ST-BB7978FF", "Telefon Gigaset", 1, "Stück"],
+  ["ST-F2337F0F", "USB-C Kabel", 2, "Stück"],
+  ["ST-04312A46", "HDMI Switch", 0, "Stück"],
+  ["ST-BD91F379", "LED Spot Lights", 8, "Stück"],
+  ["ST-C54BA948", "Osram Dulux", 2, "Karton"],
+  ["ST-E5970B67", "Osram GU 10", 2, "Karton"],
+  ["ST-7A2ABCE5", "Prospekt Halter", 2, "Stück"],
+  ["ST-ED610348", "Flash Strobe", 0, "Stück"],
+  ["ST-140F6F7D", "Luftpumpe Bosch", 1, "Stück"],
+  ["ST-B0F6257E", "Türschloss elektronisch", 1, "Stück"],
+  ["ST-7E98FB37", "Kerzenhalter", 2, "Karton"],
+  ["ST-60495EB4", "Mini LEDs", 0, "Packung"],
+  ["ST-E7973997", "Shisha Aufsätze", 4, "Packung"],
+  ["ST-7A9A5FEF", "Chinch Kabel", 2, "Stück"]
+ ]
+ const clean=v=>norm(v).replace(/[^a-zäöüß0-9]/g,'')
+ const local=items.filter(x=>x.area===3)
+ const fresh=entries.filter(([id,name])=>!get(id)&&!logs.some(y=>y.id===id)&&!local.some(x=>clean(x.name)===clean(name)))
+ .map(([id,name,qty,size])=>({id,name,area:3,kind:'Lager',place:'Lager',size,qty,min:0,photo:'',notes:'',color:'',material:''}))
+ return saveInitialRows(key,fresh)
+}
 async function seedColors(){
  const key='tattooColorsV1',place='Farbe'
  if(await read(key))return true
@@ -9471,7 +9527,7 @@ async function start(){
  if(cache?.rows){shopRows=cache.rows;shopStatus='Gespeichert am '+cache.stamp}
  if(!await read('catalog1')){seed();if(!await save(items))return}
  if(!await read('shopStock20261214')){const imported=importShopStock();if(imported&&!await save(imported))return;await new Promise((ok,no)=>{const t=db.transaction('data','readwrite');t.objectStore('data').put(true,'shopStock20261214');t.oncomplete=ok;t.onabort=no})}
- if(!await seedCabinet()||!await seedRightDisplay()||!await seedLeftDisplay()||!await seedTriangle()||!await seedLowerRight()||!await seedUpperRight()||!await seedLowerLeft()||!await seedUpperLeft()||!await seedLager()||!await seedNeedles()||!await seedColors())return
+ if(!await seedCabinet()||!await seedRightDisplay()||!await seedLeftDisplay()||!await seedTriangle()||!await seedLowerRight()||!await seedUpperRight()||!await seedLowerLeft()||!await seedUpperLeft()||!await seedLager()||!await seedNeedles()||!await seedColors()||!await seedRockCafe())return
  render();route()}
 }
 async function save(next,events=logs){
@@ -9574,12 +9630,12 @@ function render(){
  groups=[...byModel.values()]
  const pending=list.filter(x=>x.qty===null).length
  $('filterWrap').className='control'+(f?' on':'')
- $('summary').textContent=[groups.length+(groups.length===1?' Modell':' Modelle'),list.length+(list.length===1?' Variante':' Varianten'),pending===list.length&&pending?'Noch nicht gezählt':list.reduce((a,x)=>a+(x.qty??0),0)+' Stück'+(pending?' · '+pending+' offen':'')].join(' · ')
+ $('summary').textContent=[groups.length+(groups.length===1?' Modell':' Modelle'),list.length+(list.length===1?' Variante':' Varianten'),pending===list.length&&pending?'Noch nicht gezählt':stockTotal(list)+(pending?' · '+pending+' offen':'')].join(' · ')
  $('chips').innerHTML=f?`<button class="selected" onclick="$('filter').selectedIndex=0;render()">${['','Nachbestellen','Ohne Bestand','Noch nicht gezählt'][f]} ${icon('close')}</button>`:''
  $('list').innerHTML=groups.map((g,i)=>{
  const x=g[0],many=g.length>1,open=g.filter(z=>z.qty===null).length,total=g.reduce((n,z)=>n+(z.qty??0),0)
  const info=many?g.length+' Varianten · '+[...new Set(g.map(v=>v.material).filter(Boolean))].map(esc).join(', '):attributes(x)
- return `<article class="card"><button class="open" onclick="openGroup(${i})">${pic(x)}<span class="info"><small>${areas[x.area]}${shelfOf(x)>=0?" · "+shelves[shelfOf(x)]:""}${x.place&&!many&&x.place!==shelves[shelfOf(x)]?' · '+esc(x.place):''}</small><b>${esc(x.name)}</b><span class="line">${info}</span></span><span class="stock ${open===g.length?'unknown':''}">${open===g.length?'Noch nicht gezählt':total+' Stück'}${open&&open!==g.length?'<small>'+open+' offen</small>':''}${g.some(low)?'<small class="danger">Nachbestellen</small>':''}</span>${icon('next')}</button>${many?'':`<button onclick="currentGroup=null;count('${x.id}')">Zählen</button><button onclick="openGroup(${i})">QR & Details</button>`}</article>`
+ return `<article class="card"><button class="open" onclick="openGroup(${i})">${pic(x)}<span class="info"><small>${areas[x.area]}${shelfOf(x)>=0?" · "+shelves[shelfOf(x)]:""}${x.place&&!many&&x.place!==shelves[shelfOf(x)]?' · '+esc(x.place):''}</small><b>${esc(x.name)}</b><span class="line">${info}</span></span><span class="stock ${open===g.length?'unknown':''}">${open===g.length?'Noch nicht gezählt':amountText(x,total)}${open&&open!==g.length?'<small>'+open+' offen</small>':''}${g.some(low)?'<small class="danger">Nachbestellen</small>':''}</span>${icon('next')}</button>${many?'':`<button onclick="currentGroup=null;count('${x.id}')">Zählen</button><button onclick="openGroup(${i})">QR & Details</button>`}</article>`
  }).join('')||`<div class="empty">${box}<h3>${q||f?'Keine Treffer':'Noch keine Artikel'}</h3><p class="muted">${q||f?'Setze die Suche und den Filter zurück.':'Lege den ersten Artikel mit Foto und Bestand an.'}</p>${q||f?'<button onclick="resetFilters()">Filter zurücksetzen</button>':'<button class="green" onclick="edit()">＋ Artikel anlegen</button>'}</div>`
 }
 function openGroup(i){
@@ -9612,8 +9668,8 @@ function edit(id,draft){
  <label id="shelfWrap">Unterkategorie<select id="shelf"><option value="">Keine Zuordnung</option>${shelves.map((label,i)=>i===3?'':`<option value="${label}" ${shelfOf(x)===i?'selected':''}>${i<3?cabinet+' · ':''}${label}</option>`).join('')}</select></label>
  ${field('name','Artikelname',x.name,'required maxlength="100" placeholder="z. B. Labret mit Kristall"')}
  <div class="grid">${field('color','Farbe',x.color,'placeholder="Gold"')}${field('kind','Kategorie',x.kind,'placeholder="Piercing"')}${field('material','Material',x.material,'placeholder="Titan"')}
- ${field('size','Stärke / Größe',x.size,'placeholder="1,2 × 8 mm"')}
- ${field('qty','Bestand (Stück)',x.qty,x.qty===null?number.replace('required','placeholder="Offen"'):number)}${field('min','Mindestbestand',x.min,number)}</div>
+ ${field('size',x.area===3?'Einheit / Größe':'Stärke / Größe',x.size,'placeholder="1,2 × 8 mm"')}
+ ${field('qty','Bestand ('+unitOf(x)+')',x.qty,x.qty===null?number.replace('required','placeholder="Offen"'):number)}${field('min','Mindestbestand',x.min,number)}</div>
  ${field('place','Lagerort',x.place,'placeholder="Vitrine 2"')}${field('notes','Notizen',x.notes)}
  <label>Foto aufnehmen oder auswählen<input id="upload" type="file" accept="image/*"></label><div id="preview"></div>
  <button class="green" id="submit">Artikel speichern</button></form>
@@ -9667,12 +9723,12 @@ function detail(id,notice=""){
  if(!x)return show('Artikel fehlt','Diese Nummer ist hier nicht gespeichert. Prüfe den Bereich und die Datensicherung auf diesem Gerät.')
  show(x.name,`<div>${backButton(id)}${product(x)}
  <form id="quick" class="center" style="border-radius:14px;padding:14px;margin:12px 0">
- <strong style="font-size:23px" aria-live="polite">${x.qty===null?'Noch nicht gezählt':x.qty+' Stück auf Lager'}</strong>
+ <strong style="font-size:23px" aria-live="polite">${x.qty===null?'Noch nicht gezählt':amountText(x,x.qty)+' auf Lager'}</strong>
  <small class="${low(x)?'danger':''}">${notice} Mindestbestand ${x.min}${low(x)?' · Nachbestellen':''}</small>
  <div class="flex" style="justify-content:center;flex-wrap:nowrap">
- <button type="button" id="minus" aria-label="Ein Stück weniger" style="font-size:22px">−</button>
+ <button type="button" id="minus" aria-label="Eine Einheit weniger" style="font-size:22px">−</button>
  <input id="amount" aria-label="Neuer Bestand" style="width:105px;font-size:20px;text-align:center" value="${x.qty??''}" placeholder="Anzahl" ${number}>
- <button type="button" id="plus" aria-label="Ein Stück mehr" style="font-size:22px">+</button></div>
+ <button type="button" id="plus" aria-label="Eine Einheit mehr" style="font-size:22px">+</button></div>
  <button id="apply" class="green" disabled>Bestand speichern</button></form>
  <p>${esc(x.notes)}</p>${shopRows.map((p,i)=>shopMatch(p,x)?`<button class="wide" onclick="shopDetail(${i})">Shopdetails · ${esc(p.name)}</button>`:'').join('')}</div>
  <div class="flex"><button class="green" onclick="count('${id}')">Inventur zählen</button><button onclick="edit('${id}')">Bearbeiten</button></div><hr>
@@ -9683,7 +9739,7 @@ function detail(id,notice=""){
  const qty=amount.valueAsNumber
  $('minus').disabled=!(qty>0);$('plus').disabled=qty>=9999999
  apply.disabled=!amount.validity.valid||qty===x.qty
- apply.textContent=apply.disabled?'Bestand speichern':'Speichern · '+qty+' Stück'
+ apply.textContent=apply.disabled?'Bestand speichern':'Speichern · '+amountText(x,qty)
  }
  amount.oninput=update
  $('minus').onclick=()=>{amount.stepDown();update()}
@@ -9703,7 +9759,7 @@ function detail(id,notice=""){
  for(let i=0;i<n;i++)for(let j=0;j<n;j++)if(qr.isDark(i,j))ctx.fillRect((j+4)*8,(i+4)*8,8,8)
 }
 function hosted(){return /^https?:/.test(location.protocol)&&location.href.split('#')[0].length<180}
-function route(){if(location.hash==='#farbe'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(shelves.indexOf('Farbe'));return}if(location.hash==='#nadeln'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(shelves.indexOf('Nadeln'));return}if(location.hash==='#lager'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(shelves.indexOf('Lager'));return}if(location.hash==='#piercing-dreieck'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(shelves.indexOf('Piercing Dreieck'));return}if(location.hash==='#vitrine-links'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(shelves.indexOf('Hängende Vitrine links'));return}if(location.hash==='#setzkasten-links-oben'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(shelves.indexOf('Setzkasten links oben'));return}if(location.hash==='#setzkasten-links-unten'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(shelves.indexOf('Setzkasten links unten'));return}if(location.hash==='#setzkasten-rechts-oben'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(shelves.indexOf('Setzkasten rechts oben'));return}if(location.hash==='#setzkasten-rechts-unten'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(shelves.indexOf('Setzkasten rechts unten'));return}if(location.hash==='#vitrine-rechts'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(shelves.indexOf('Hängende Vitrine rechts'));return}if(location.hash==='#tattoo-fashion'){history.replaceState(null,'',location.href.split('#')[0]);choose(1);return}if(location.hash==='#drehschrank'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(3);return}if(location.hash==="#shop"){history.replaceState(null,"",location.href.split("#")[0]);switchShop(true);return}if(location.hash){currentGroup=null;const id=location.hash.slice(1);history.replaceState(null,'',location.href.split('#')[0]);detail(id)}}
+function route(){if(location.hash==='#rock-cafe'){history.replaceState(null,'',location.href.split('#')[0]);choose(3);return}if(location.hash==='#farbe'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(shelves.indexOf('Farbe'));return}if(location.hash==='#nadeln'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(shelves.indexOf('Nadeln'));return}if(location.hash==='#lager'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(shelves.indexOf('Lager'));return}if(location.hash==='#piercing-dreieck'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(shelves.indexOf('Piercing Dreieck'));return}if(location.hash==='#vitrine-links'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(shelves.indexOf('Hängende Vitrine links'));return}if(location.hash==='#setzkasten-links-oben'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(shelves.indexOf('Setzkasten links oben'));return}if(location.hash==='#setzkasten-links-unten'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(shelves.indexOf('Setzkasten links unten'));return}if(location.hash==='#setzkasten-rechts-oben'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(shelves.indexOf('Setzkasten rechts oben'));return}if(location.hash==='#setzkasten-rechts-unten'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(shelves.indexOf('Setzkasten rechts unten'));return}if(location.hash==='#vitrine-rechts'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(shelves.indexOf('Hängende Vitrine rechts'));return}if(location.hash==='#tattoo-fashion'){history.replaceState(null,'',location.href.split('#')[0]);choose(1);return}if(location.hash==='#drehschrank'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(3);return}if(location.hash==="#shop"){history.replaceState(null,"",location.href.split("#")[0]);switchShop(true);return}if(location.hash){currentGroup=null;const id=location.hash.slice(1);history.replaceState(null,'',location.href.split('#')[0]);detail(id)}}
 window.onhashchange=route
 document.addEventListener('visibilitychange',async()=>{
  if(!db||document.hidden||modal.open)return
@@ -9716,8 +9772,8 @@ function record(x,qty){
 function count(id){
  const x=get(id)
  show('Inventur',`${backButton(id)}<form id="check"><b>${esc(x.name)}</b>${product(x)}Sollbestand · ${stock(x)}
- ${field('actual','Gezählt (Stück)','',number)}<output id="diff"></output><button class="green">Bestand übernehmen</button></form>`)
- $('actual').oninput=()=>$('diff').textContent=x.qty===null?'Erste Zählung':'Differenz '+(Number($('actual').value)-x.qty)+' Stück'
+ ${field('actual','Gezählt ('+unitOf(x)+')','',number)}<output id="diff"></output><button class="green">Bestand übernehmen</button></form>`)
+ $('actual').oninput=()=>$('diff').textContent=x.qty===null?'Erste Zählung':'Differenz '+amountText(x,Number($('actual').value)-x.qty)
  $('check').onsubmit=async e=>{e.preventDefault()
  const qty=+$('actual').value,event={id,name:x.name,area:x.area,before:x.qty,qty,date:new Date().toISOString()}
  if(await save(items.map(z=>z.id===id?{...z,qty}:z),[event,...logs]))modal.close()}
