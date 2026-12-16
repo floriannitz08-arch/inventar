@@ -185,6 +185,10 @@ video{width:100%;max-height:40vh}
 #shopTabs,.strip{display:flex;gap:8px;overflow:auto}
 #shopTabs:not(:empty){margin-top:22px}
 #shopTabs button{flex:none;padding:9px 16px}
+.locations{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:100%}
+.locations button{flex-direction:column;white-space:normal;line-height:1.3;gap:4px;padding:10px 6px;min-height:64px}
+.locations button.selected small{color:inherit}
+@media(max-width:850px){.locations{grid-template-columns:repeat(2,minmax(0,1fr))}}
 #inventoryCategories .selected,#shopTabs .selected{color:var(--gold);background:#241e14;border-color:#967340}
 #shopTabs:not(:empty)+.tools{margin-top:12px}
 #chips{align-items:center}
@@ -9229,22 +9233,29 @@ async function save(next,events=logs){
 const get=id=>items.find(x=>x.id===id)
 const pic=x=>photoOf(x)?`<img class="pic" referrerpolicy="no-referrer" src="${esc(photoOf(x))}" alt="Artikelfoto">`:`<div class="pic">${box}</div>`
 const norm=s=>String(s).toLowerCase().replaceAll('×','x').replaceAll('.',',').replace(/\s*x\s*/g,'x')
-const cabinet='Drehschrank Eingang',shelves=['Bauchnabel','Ring + Hufeisen','Stäbe + Stecker','Gesamt']
+const cabinet='Drehschrank Eingang',shelves=['Bauchnabel','Ring + Hufeisen','Stäbe + Stecker','Gesamt','Hängende Vitrine rechts','Hängende Vitrine links','Setzkasten rechts oben','Setzkasten links oben','Setzkasten rechts unten','Setzkasten links unten','Piercing Dreieck']
+const placeFor=i=>i<0?'':i<=3?cabinet:shelves[i]
 let shelf=-1
 function shelfOf(x){
  if(x.area!==1)return -1
  const i=shelves.indexOf(x.shelf)
- if(i>=0&&i<3)return i
+ if(i>=0&&i!==3)return i
+ const j=shelves.indexOf(x.place)
+ if(j>=4)return j
  return x.place===cabinet?shelves.slice(0,3).indexOf(x.kind):-1
 }
-function inShelf(x){const i=shelfOf(x);return shelf<0||(shelf===3?i>=0:i===shelf)}
+function inShelf(x){const i=shelfOf(x);return shelf<0||(shelf===3?i>=0&&i<3:i===shelf)}
 function chooseShelf(i){area=1;shopMode=false;shelf=i;resetFilters()}
 function cabinetBar(el){
  const rows=items.filter(x=>shelfOf(x)>=0)
- el.innerHTML='<div class="spread" style="width:100%"><strong style="color:var(--gold)">Drehschrank Eingang</strong><button class="'+(shelf<0?'selected':'')+'" onclick="chooseShelf(-1)">Ganz Tattoo Fashion</button></div>'+shelves.map((label,i)=>{
- const sub=rows.filter(x=>i===3||shelfOf(x)===i),open=sub.filter(x=>x.qty===null).length
- return '<button style="flex:1 1 145px" aria-pressed="'+(shelf===i)+'" class="'+(shelf===i?'selected':'')+'" onclick="chooseShelf('+i+')">'+label+'<small>'+sub.reduce((n,x)=>n+(x.qty??0),0)+' Stück'+(open?' · '+open+' offen':'')+'</small></button>'
- }).join('')
+ function tile(i,label=shelves[i]){
+ const sub=rows.filter(x=>i===3?shelfOf(x)<3:shelfOf(x)===i),open=sub.filter(x=>x.qty===null).length
+ const status=!sub.length?'Keine Artikel':open===sub.length?'Noch nicht gezählt':sub.reduce((n,x)=>n+(x.qty??0),0)+' Stück'+(open?' · '+open+' offen':'')
+ return `<button aria-pressed="${shelf===i}" class="${shelf===i?'selected':''}" onclick="chooseShelf(${i})">${label}<small>${status}</small></button>`
+ }
+ el.innerHTML=`<div class="spread" style="width:100%"><strong style="color:var(--gold)">Lagerorte</strong><button class="${shelf<0?'selected':''}" onclick="chooseShelf(-1)">Ganz Tattoo Fashion</button></div>
+ <div class="locations">${[4,5,10,3,6,7,8,9].map(i=>tile(i,i===3?cabinet:shelves[i])).join('')}</div>
+ ${shelf<4?'<strong style="color:var(--gold);margin-top:8px">'+cabinet+'</strong><div class="locations">'+[0,1,2,3].map(i=>tile(i)).join('')+'</div>':''}`
 }
 let inventoryCategory=''
 const inventoryCategories=['Ball · Kugeln','Labret','Barbell · Stäbe','Curved Barbell · Gebogene Stäbe','Horse Shoe · Hufeisen','Clicker','Ring','Belly Ring · Bauchnabelpiercings','Nose Screw · Nasenspiralen','PTFE','Push-in · Aufsätze','Dermal Anchor','Pendant · Anhänger','Zubehör','Sonstige']
@@ -9287,7 +9298,7 @@ function render(){
  $('list').innerHTML=groups.map((g,i)=>{
  const x=g[0],many=g.length>1,open=g.filter(z=>z.qty===null).length,total=g.reduce((n,z)=>n+(z.qty??0),0)
  const info=many?g.length+' Varianten · '+[...new Set(g.map(v=>v.material).filter(Boolean))].map(esc).join(', '):attributes(x)
- return `<article class="card"><button class="open" onclick="openGroup(${i})">${pic(x)}<span class="info"><small>${areas[x.area]}${shelfOf(x)>=0?" · "+shelves[shelfOf(x)]:""}${x.place&&!many?' · '+esc(x.place):''}</small><b>${esc(x.name)}</b><span class="line">${info}</span></span><span class="stock ${open===g.length?'unknown':''}">${open===g.length?'Noch nicht gezählt':total+' Stück'}${open&&open!==g.length?'<small>'+open+' offen</small>':''}${g.some(low)?'<small class="danger">Nachbestellen</small>':''}</span>${icon('next')}</button>${many?'':`<button onclick="currentGroup=null;count('${x.id}')">Zählen</button><button onclick="openGroup(${i})">QR & Details</button>`}</article>`
+ return `<article class="card"><button class="open" onclick="openGroup(${i})">${pic(x)}<span class="info"><small>${areas[x.area]}${shelfOf(x)>=0?" · "+shelves[shelfOf(x)]:""}${x.place&&!many&&x.place!==shelves[shelfOf(x)]?' · '+esc(x.place):''}</small><b>${esc(x.name)}</b><span class="line">${info}</span></span><span class="stock ${open===g.length?'unknown':''}">${open===g.length?'Noch nicht gezählt':total+' Stück'}${open&&open!==g.length?'<small>'+open+' offen</small>':''}${g.some(low)?'<small class="danger">Nachbestellen</small>':''}</span>${icon('next')}</button>${many?'':`<button onclick="currentGroup=null;count('${x.id}')">Zählen</button><button onclick="openGroup(${i})">QR & Details</button>`}</article>`
  }).join('')||`<div class="empty">${box}<h3>${q||f?'Keine Treffer':'Noch keine Artikel'}</h3><p class="muted">${q||f?'Setze die Suche und den Filter zurück.':'Lege den ersten Artikel mit Foto und Bestand an.'}</p>${q||f?'<button onclick="resetFilters()">Filter zurücksetzen</button>':'<button class="green" onclick="edit()">＋ Artikel anlegen</button>'}</div>`
 }
 function openGroup(i){
@@ -9314,10 +9325,10 @@ function variantRows(){
 const field=(key,label,value='',attrs='')=>`<label>${label}<input id="${key}" value="${esc(value)}" ${attrs}></label>`
 const number='type="number" inputmode="numeric" min="0" max="9999999" required'
 function edit(id,draft){
- const x=get(id)||draft||{area:area||1,shelf:area===1&&shelf>=0&&shelf<3?shelves[shelf]:'',place:area===1&&shelf>=0?cabinet:'',qty:area===1&&shelf>=0?null:0,min:0,photo:''}
+ const x=get(id)||draft||{area:area||1,shelf:area===1&&shelf>=0&&shelf!==3?shelves[shelf]:'',place:area===1?placeFor(shelf):'',qty:area===1&&shelf>=0?null:0,min:0,photo:''}
  show(id?'Artikel bearbeiten':'Neuer Artikel',`<form id="article">
  <label>Bereich<select id="group">${areas.slice(1).map((a,i)=>`<option value="${i+1}" ${x.area===i+1?'selected':''}>${a}</option>`).join('')}</select></label>
- <label id="shelfWrap">Drehschrank Eingang<select id="shelf"><option value="">Keine Zuordnung</option>${shelves.slice(0,3).map((label,i)=>`<option ${shelfOf(x)===i?'selected':''}>${label}</option>`).join('')}</select></label>
+ <label id="shelfWrap">Unterkategorie<select id="shelf"><option value="">Keine Zuordnung</option>${shelves.map((label,i)=>i===3?'':`<option value="${label}" ${shelfOf(x)===i?'selected':''}>${i<3?cabinet+' · ':''}${label}</option>`).join('')}</select></label>
  ${field('name','Artikelname',x.name,'required maxlength="100" placeholder="z. B. Labret mit Kristall"')}
  <div class="grid">${field('color','Farbe',x.color,'placeholder="Gold"')}${field('kind','Kategorie',x.kind,'placeholder="Piercing"')}${field('material','Material',x.material,'placeholder="Titan"')}
  ${field('size','Stärke / Größe',x.size,'placeholder="1,2 × 8 mm"')}
@@ -9348,8 +9359,8 @@ function edit(id,draft){
  const active=+$('group').value===1
  $('shelfWrap').style.display=active?'':'none'
  $('shelf').required=active&&!id&&area===1&&shelf>=0
- if(active&&$('shelf').value&&!$('place').value)$('place').value=cabinet
- if((!active||!$('shelf').value)&&$('place').value===cabinet)$('place').value=''
+ const place=$('place')
+ if(!place.value||place.value===cabinet||shelves.indexOf(place.value)>=4)place.value=active?placeFor(shelves.indexOf($('shelf').value)):''
  }
  $('group').onchange=$('shelf').onchange=updateShelf
  $('shelfWrap').style.display=x.area===1?'':'none'
@@ -9365,7 +9376,7 @@ function edit(id,draft){
  if(!id&&get(y.id))return alert('Bitte erneut speichern.')
  submit.disabled=true
  if(await save([y,...items.filter(z=>z.id!==id)],id&&x.qty!==y.qty?record(x,y.qty):logs)){
- shelf=shelfOf(y)<0?-1:(area===1&&shelf===3?3:shelfOf(y));shopMode=false;area=y.area;currentGroup=null;resetFilters();detail(y.id)
+ shelf=shelfOf(y)<0?-1:(area===1&&shelf===3&&shelfOf(y)<3?3:shelfOf(y));shopMode=false;area=y.area;currentGroup=null;resetFilters();detail(y.id)
  }else submit.disabled=false
  }
  if(id)$('remove').onclick=async()=>{if(confirm('Artikel und Foto löschen? Das Inventurprotokoll bleibt erhalten.')&&await save(items.filter(z=>z.id!==id)))modal.close()}
@@ -9411,7 +9422,7 @@ function detail(id,notice=""){
  for(let i=0;i<n;i++)for(let j=0;j<n;j++)if(qr.isDark(i,j))ctx.fillRect((j+4)*8,(i+4)*8,8,8)
 }
 function hosted(){return /^https?:/.test(location.protocol)&&location.href.split('#')[0].length<180}
-function route(){if(location.hash==='#drehschrank'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(3);return}if(location.hash==="#shop"){history.replaceState(null,"",location.href.split("#")[0]);switchShop(true);return}if(location.hash){currentGroup=null;const id=location.hash.slice(1);history.replaceState(null,'',location.href.split('#')[0]);detail(id)}}
+function route(){if(location.hash==='#tattoo-fashion'){history.replaceState(null,'',location.href.split('#')[0]);choose(1);return}if(location.hash==='#drehschrank'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(3);return}if(location.hash==="#shop"){history.replaceState(null,"",location.href.split("#")[0]);switchShop(true);return}if(location.hash){currentGroup=null;const id=location.hash.slice(1);history.replaceState(null,'',location.href.split('#')[0]);detail(id)}}
 window.onhashchange=route
 document.addEventListener('visibilitychange',async()=>{
  if(!db||document.hidden||modal.open)return
