@@ -1513,7 +1513,7 @@ module.exports = QRCode;
 };
 return require('./index')})();
 const $=id=>document.getElementById(id), modal=$('modal'), panel=$('panel')
-const areas=['Alle Bereiche','Tattoo Fashion','I Got Piercings','Rock Cafe','Study Lounge','Mads Privat']
+const areas=[null,'Tattoo Fashion','I Got Piercings','Rock Cafe','Study Lounge','Mads Privat']
 const models=[
  "Kugel",
  "Kugel mit Stein",
@@ -3093,7 +3093,7 @@ const variants=[
 
 const iconPaths={"history": "M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v5l3 2", "backup": "M4 15v5h16v-5M12 3v12m-5-5 5 5 5-5", "scan": "M3 8V4h5m8 0h5v4M3 16v4h5m8 0h5v-4M7 8v8m4-8v8m3-8v8m3-8v8", "add": "M5 12h14M12 5v14", "search": "M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0Zm-2 5 6 6", "filter": "M3 7h3m4 0h11M3 17h11m4 0h3M10 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0Zm8 10a2 2 0 1 1-4 0 2 2 0 1 1 4 0Z", "device": "M6 3h12q2 0 2 2v14q0 2-2 2H6q-2 0-2-2V5q0-2 2-2M11 18h2", "close": "M6 6l12 12M6 18 18 6", "all": "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z", "ink": "m3 21 3-9L16 2l6 6-10 10-9 3Zm0 0 7-7m3-9 6 6", "ring": "M8 4a9 9 0 1 0 8 0M10 4a2 2 0 1 1-4 0 2 2 0 1 1 4 0Zm8 0a2 2 0 1 1-4 0 2 2 0 1 1 4 0Z", "coffee": "M3 8h14v6a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6ZM17 9h2a3 3 0 0 1 0 6h-2M7 2v2m4-2v2m4-2v2", "book": "M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14", "user": "M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM4 21a8 7 0 0 1 16 0", "next": "m9 6 6 6-6 6"}
 const icon=key=>`<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${iconPaths[key]}"/></svg>`
-let revision=0,db,items=[],area=0,stream,logs=[],groups=[],currentGroup=null
+let revision=0,db,items=[],area=1,stream,logs=[],groups=[],currentGroup=null
 const unitOf=x=>x.area===3&&['Karton','Packung'].includes(x.size)?x.size:'Stück'
 const amountText=(x,n)=>n+' '+(Math.abs(n)===1?unitOf(x):unitOf(x)==='Karton'?'Kartons':unitOf(x)==='Packung'?'Packungen':'Stück')
 function stockTotal(list){
@@ -9191,8 +9191,8 @@ function downloadGaps(){
 const photoOf=x=>x.photo??shopItemPhoto(x)??pictures[x.model]??'' 
 const attributes=x=>[x.size&&esc(x.size),x.color&&'Farbe '+esc(x.color),x.material&&'Material '+esc(x.material)].filter(Boolean).join(' · ')
 const product=x=>`<div class="product">${pic(x)}<div><small>${areas[x.area]}${shelfOf(x)>=0?" · "+shelves[shelfOf(x)]:""} · ${x.id}</small><b>${esc(x.size)||'Größe offen'}</b><span>Farbe <strong>${esc(x.color)||'–'}</strong></span><span>Material <strong>${esc(x.material)||'–'}</strong></span><small>${esc(x.place)}</small></div></div>`
-let fashionOpen=false,piercingOpen=false
-function choose(i){fashionOpen=i===1;piercingOpen=false;shelf=-1;shopMode=false;area=i;resetFilters()}
+let fashionOpen=true,piercingOpen=false
+function choose(i){if(!areas[i])return;fashionOpen=i===1;piercingOpen=false;shelf=-1;shopMode=false;area=i;resetFilters()}
 function resetFilters(){inventoryCategory='';$('search').value='';$('filter').selectedIndex=0;render()}
 function seed(){
  const ids=new Set(items.map(x=>x.id))
@@ -9613,9 +9613,9 @@ function categoryBar(){
  el.innerHTML=[['Alle',-1,rows.length],...inventoryCategories.map((c,i)=>[c,i,rows.filter(x=>inventoryType(x)===c).length]).filter(x=>x[2])].map(([c,i,n])=>'<button class="'+((i<0?!inventoryCategory:inventoryCategory===c)?'selected':'')+'" onclick="setInventoryCategory('+i+')">'+esc(c)+' · '+n+'</button>').join('')
 }
 function render(){
- const counts=areas.map((a,i)=>items.filter(x=>!i||x.area===i).length)
- $('areas').innerHTML=areas.map((a,i)=>`<button aria-pressed="${area===i}" class="${i===area?'active':''}" onclick="${i===1?'toggleFashion()':'choose('+i+')'}" ${i===1?'aria-expanded="'+(area===1&&fashionOpen)+'"':''}>${icon(['all','ink','ring','coffee','book','user'][i])}${a}<b>${counts[i]}</b>${i===1?icon('next'):''}</button>${i===1&&area===1&&fashionOpen?fashionMenu():''}`).join('')
- $('mobileArea').innerHTML=areas.map((a,i)=>`<option value="${i}" ${area===i?'selected':''}>${a} (${counts[i]})</option>`).join('')
+ const counts=areas.map((a,i)=>items.filter(x=>x.area===i).length)
+ $('areas').innerHTML=areas.map((a,i)=>!i?'':`<button aria-pressed="${area===i}" class="${i===area?'active':''}" onclick="${i===1?'toggleFashion()':'choose('+i+')'}" ${i===1?'aria-expanded="'+(area===1&&fashionOpen)+'"':''}>${icon(['all','ink','ring','coffee','book','user'][i])}${a}<b>${counts[i]}</b>${i===1?icon('next'):''}</button>${i===1&&area===1&&fashionOpen?fashionMenu():''}`).join('')
+ $('mobileArea').innerHTML=areas.map((a,i)=>!i?'':`<option value="${i}" ${area===i?'selected':''}>${a} (${counts[i]})</option>`).join('')
  $('fashionPath').textContent=area===1&&shelf>=0?(isPiercingShelf(shelf)?'Tattoo Fashion  ›  Piercings':'Tattoo Fashion'):''
  shopControls();categoryBar();if(shopMode)return renderShop()
  $('heading').textContent=area===1&&shelf>=0?placeFor(shelf):area?areas[area]:'Alle Artikel'
