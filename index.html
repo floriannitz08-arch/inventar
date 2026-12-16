@@ -9189,6 +9189,15 @@ function importShopStock(){
  }
  return changed?next:null
 }
+async function seedCabinet(){
+ const key='cabinetEntranceV1'
+ if(await read(key))return true
+ const rows=[403,131,127].map((qty,i)=>({area:1,id:['ST-96CB8D51','ST-64BFC722','ST-A4135B0E'][i],name:shelves[i],kind:'Piercing',shelf:shelves[i],place:cabinet,qty,min:0,photo:'',notes:'Sammelbestand',size:'',material:'',color:''}))
+ const fresh=rows.filter((x,i)=>!get(x.id)&&!items.some(y=>shelfOf(y)===i)&&!logs.some(y=>y.id===x.id))
+ if(fresh.length&&!await save([...fresh,...items]))return false
+ await new Promise((ok,no)=>{const t=db.transaction('data','readwrite');t.objectStore('data').put(true,key);t.oncomplete=ok;t.onabort=no})
+ return true
+}
 async function start(){
  const r=indexedDB.open('studio-inventar-v1',1)
  r.onupgradeneeded=()=>r.result.createObjectStore('data')
@@ -9198,6 +9207,7 @@ async function start(){
  if(cache?.rows){shopRows=cache.rows;shopStatus='Gespeichert am '+cache.stamp}
  if(!await read('catalog1')){seed();if(!await save(items))return}
  if(!await read('shopStock20261214')){const imported=importShopStock();if(imported&&!await save(imported))return;await new Promise((ok,no)=>{const t=db.transaction('data','readwrite');t.objectStore('data').put(true,'shopStock20261214');t.oncomplete=ok;t.onabort=no})}
+ if(!await seedCabinet())return
  render();route()}
 }
 async function save(next,events=logs){
@@ -9401,21 +9411,7 @@ function detail(id,notice=""){
  for(let i=0;i<n;i++)for(let j=0;j<n;j++)if(qr.isDark(i,j))ctx.fillRect((j+4)*8,(i+4)*8,8,8)
 }
 function hosted(){return /^https?:/.test(location.protocol)&&location.href.split('#')[0].length<180}
-function cabinetStart(match){
- history.replaceState(null,'',location.href.split('#')[0])
- chooseShelf(3)
- const rows=match.slice(1).map((v,i)=>({area:1,id:['ST-96CB8D51','ST-64BFC722','ST-A4135B0E'][i],name:shelves[i],kind:'Piercing',shelf:shelves[i],place:cabinet,qty:+v,min:0,photo:'',notes:'Sammelbestand',size:'',material:'',color:''}))
- const fresh=rows.filter((x,i)=>!get(x.id)&&!items.some(y=>shelfOf(y)===i)&&!logs.some(y=>y.id===x.id))
- if(!fresh.length)return
- show(cabinet,`<p>Startbestände für Tattoo Fashion auf diesem Gerät speichern?</p>${fresh.map(x=>'<p class="spread">'+x.name+'<strong>'+x.qty+' Stück</strong></p>').join('')}<hr><p class="spread">Summe der neuen Bestände <strong>${fresh.reduce((n,x)=>n+x.qty,0)} Stück</strong></p><p class="muted">Je Kategorie wird ein Sammelbestand angelegt. Bereits belegte Kategorien werden übersprungen.</p><button class="green" id="startStock">Bestände übernehmen</button>`)
- $('startStock').onclick=async e=>{
- const btn=e.currentTarget;btn.disabled=true
- const date=new Date().toISOString()
- if(await save([...fresh,...items],[...fresh.map(({id,name,area,qty})=>({id,name,area,qty,before:null,date})),...logs]))modal.close()
- else btn.disabled=false
- }
-}
-function route(){const preset=location.hash.match(/^#drehschrank-(\d{1,6})-(\d{1,6})-(\d{1,6})$/);if(preset)return cabinetStart(preset);if(location.hash==='#drehschrank'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(3);return}if(location.hash==="#shop"){history.replaceState(null,"",location.href.split("#")[0]);switchShop(true);return}if(location.hash){currentGroup=null;const id=location.hash.slice(1);history.replaceState(null,'',location.href.split('#')[0]);detail(id)}}
+function route(){if(location.hash==='#drehschrank'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(3);return}if(location.hash==="#shop"){history.replaceState(null,"",location.href.split("#")[0]);switchShop(true);return}if(location.hash){currentGroup=null;const id=location.hash.slice(1);history.replaceState(null,'',location.href.split('#')[0]);detail(id)}}
 window.onhashchange=route
 document.addEventListener('visibilitychange',async()=>{
  if(!db||document.hidden||modal.open)return
