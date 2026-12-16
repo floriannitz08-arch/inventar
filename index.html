@@ -191,6 +191,10 @@ video{width:100%;max-height:40vh}
 #fashionMenu{border-left:1px solid #554125;padding-left:9px;margin-left:9px;min-width:0}
 #areas .branch{color:var(--gold);width:100%;font-weight:600}
 .branch svg:last-child{margin-left:auto}
+#areas .fashionSections button{width:100%;justify-content:space-between;flex-wrap:wrap;font-weight:600;gap:4px;color:var(--gold)}
+#areas .fashionSections small{color:#aaa69b;font-size:12px;font-weight:400}
+@media(max-width:1050px){.fashionSections{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:6px 4px 0}}
+@media(max-width:520px){#areas .fashionSections button{flex-direction:column;justify-content:center;padding:8px 2px}}
 #areas .allFashion{font-size:12px;color:#b9b4a9;text-align:left;width:100%}
 .cabinets{display:grid;gap:4px;padding-left:8px}
 #areas .cabinets button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:9px 10px;gap:4px;line-height:1.35;white-space:normal}
@@ -9252,7 +9256,9 @@ async function save(next,events=logs){
 const get=id=>items.find(x=>x.id===id)
 const pic=x=>photoOf(x)?`<img class="pic" referrerpolicy="no-referrer" src="${esc(photoOf(x))}" alt="Artikelfoto">`:`<div class="pic">${box}</div>`
 const norm=s=>String(s).toLowerCase().replaceAll('×','x').replaceAll('.',',').replace(/\s*x\s*/g,'x')
-const cabinet='Drehschrank Eingang',shelves=['Bauchnabel','Ring + Hufeisen','Stäbe + Stecker','Gesamt','Hängende Vitrine rechts','Hängende Vitrine links','Setzkasten rechts oben','Setzkasten links oben','Setzkasten rechts unten','Setzkasten links unten','Piercing Dreieck']
+const fashionSections=['Lager','Nadeln','Farbe']
+const cabinet='Drehschrank Eingang',shelves=['Bauchnabel','Ring + Hufeisen','Stäbe + Stecker','Gesamt','Hängende Vitrine rechts','Hängende Vitrine links','Setzkasten rechts oben','Setzkasten links oben','Setzkasten rechts unten','Setzkasten links unten','Piercing Dreieck',...fashionSections]
+const isPiercingShelf=i=>i>=0&&i<shelves.indexOf(fashionSections[0])
 const placeFor=i=>i<0?'':i<=3?cabinet:shelves[i]
 let shelf=-1
 function shelfOf(x){
@@ -9264,7 +9270,7 @@ function shelfOf(x){
  return x.place===cabinet?shelves.slice(0,3).indexOf(x.kind):-1
 }
 function inShelf(x){const i=shelfOf(x);return shelf<0||(shelf===3?i>=0&&i<3:i===shelf)}
-function chooseShelf(i){fashionOpen=true;piercingOpen=true;area=1;shopMode=false;shelf=i;resetFilters()}
+function chooseShelf(i){fashionOpen=true;piercingOpen=isPiercingShelf(i);area=1;shopMode=false;shelf=i;resetFilters()}
 function toggleFashion(){
  if(area!==1||!fashionOpen)return choose(1)
  fashionOpen=false;piercingOpen=false;render()
@@ -9283,6 +9289,7 @@ function fashionMenu(){
  }
  return `<div id="fashionMenu"><button class="branch" aria-expanded="${piercingOpen}" onclick="togglePiercings()">${icon('ring')}Piercings${icon('next')}</button>
  ${piercingOpen?'<div class="cabinets">'+[3,10,4,5,6,7,8,9].map(locationButton).join('')+'</div>':''}
+ <div class="fashionSections">${fashionSections.map(label=>locationButton(shelves.indexOf(label))).join('')}</div>
  <button class="allFashion" onclick="choose(1)">Alle Artikel von Tattoo Fashion</button></div>`
 }
 function cabinetBar(el){
@@ -9316,7 +9323,7 @@ function render(){
  const counts=areas.map((a,i)=>items.filter(x=>!i||x.area===i).length)
  $('areas').innerHTML=areas.map((a,i)=>`<button aria-pressed="${area===i}" class="${i===area?'active':''}" onclick="${i===1?'toggleFashion()':'choose('+i+')'}" ${i===1?'aria-expanded="'+(area===1&&fashionOpen)+'"':''}>${icon(['all','ink','ring','coffee','book','user'][i])}${a}<b>${counts[i]}</b>${i===1?icon('next'):''}</button>${i===1&&area===1&&fashionOpen?fashionMenu():''}`).join('')
  $('mobileArea').innerHTML=areas.map((a,i)=>`<option value="${i}" ${area===i?'selected':''}>${a} (${counts[i]})</option>`).join('')
- $('fashionPath').textContent=area===1&&shelf>=0?'Tattoo Fashion  ›  Piercings':''
+ $('fashionPath').textContent=area===1&&shelf>=0?(isPiercingShelf(shelf)?'Tattoo Fashion  ›  Piercings':'Tattoo Fashion'):''
  shopControls();categoryBar();if(shopMode)return renderShop()
  $('heading').textContent=area===1&&shelf>=0?placeFor(shelf):area?areas[area]:'Alle Artikel'
  const q=norm($('search').value.trim().split('#').pop()),f=$('filter').selectedIndex
@@ -9413,7 +9420,7 @@ function edit(id,draft){
  if(!id&&get(y.id))return alert('Bitte erneut speichern.')
  submit.disabled=true
  if(await save([y,...items.filter(z=>z.id!==id)],id&&x.qty!==y.qty?record(x,y.qty):logs)){
- shelf=shelfOf(y)<0?-1:(area===1&&shelf===3&&shelfOf(y)<3?3:shelfOf(y));if(y.area===1){fashionOpen=true;piercingOpen=shelf>=0}shopMode=false;area=y.area;currentGroup=null;resetFilters();detail(y.id)
+ shelf=shelfOf(y)<0?-1:(area===1&&shelf===3&&shelfOf(y)<3?3:shelfOf(y));if(y.area===1){fashionOpen=true;piercingOpen=isPiercingShelf(shelf)}shopMode=false;area=y.area;currentGroup=null;resetFilters();detail(y.id)
  }else submit.disabled=false
  }
  if(id)$('remove').onclick=async()=>{if(confirm('Artikel und Foto löschen? Das Inventurprotokoll bleibt erhalten.')&&await save(items.filter(z=>z.id!==id)))modal.close()}
