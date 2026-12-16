@@ -9257,6 +9257,57 @@ async function seedCase(key,place,id,qty,name='Piercings'){
  const existing=get(id)||logs.some(x=>x.id===id)||items.some(x=>shelfOf(x)===shelves.indexOf(place))
  return saveInitialRows(key,existing?[]:[{area:1,id,name,kind:'Piercing',shelf:place,place,qty,min:0,photo:'',notes:'Sammelbestand',size:'',material:'',color:''}])
 }
+async function seedNeedles(){
+ const key='tattooNeedlesV1',place='Nadeln'
+ if(await read(key))return true
+ const entries=[
+  ["ST-257B1C9D", "1ner Liner"],
+  ["ST-04B5554A", "3er Liner 0,30"],
+  ["ST-E84DF379", "3er Liner 0,25 slt"],
+  ["ST-1181ACBB", "3er Liner 0,35"],
+  ["ST-5C3C2984", "5er Liner 0,25"],
+  ["ST-58EC6AF0", "5er Liner 0,35 slt"],
+  ["ST-43EF4AC7", "7er Liner 0,30"],
+  ["ST-6A4C6C6A", "7er Liner 0,35 LT"],
+  ["ST-82F89E84", "7er Liner 0,35 S LT"],
+  ["ST-B9376B0D", "9er Liner"],
+  ["ST-E35C8B0B", "11er Liner"],
+  ["ST-16307E41", "13er Liner 0,35 LT"],
+  ["ST-5763F97D", "Open Liner S"],
+  ["ST-47BDCE7F", "Open Liner M"],
+  ["ST-F9578A83", "Open Liner L"],
+  ["ST-0F97FDD2", "7er Mag 0,25"],
+  ["ST-B9AFFF24", "3er Shader"],
+  ["ST-8F26F771", "5er Shader 0,35 LT"],
+  ["ST-06DC485C", "5er Shader 0,35 MT"],
+  ["ST-52571EC5", "7er Shader"],
+  ["ST-844DC273", "9er Shader"],
+  ["ST-96CD0290", "9er Shader 0,35 LT"],
+  ["ST-E19DF895", "11er Shader 0,35"],
+  ["ST-7C89DE75", "5er Magnum"],
+  ["ST-E3D1F626", "7er Magnum"],
+  ["ST-03EA7E19", "7er Magnum 0,30 LT"],
+  ["ST-E0EB9EA5", "9er Magnum"],
+  ["ST-6D6B0321", "9er Magnum SE"],
+  ["ST-E53A963D", "9er Magnum SE LT"],
+  ["ST-8F616883", "11er Magnum 0,35"],
+  ["ST-BE540008", "13er Magnum 0,25 LT"],
+  ["ST-56FF2C17", "13er Magnum SE LT"],
+  ["ST-608BE2D1", "15er Magnum 0,30 LT"],
+  ["ST-C5D23E73", "15er Magnum SE"],
+  ["ST-A5E0300F", "17er Magnum"],
+  ["ST-39F3F0DF", "17er Magnum SE LT"],
+  ["ST-5409BF36", "19er Magnum 0,35 SE"],
+  ["ST-2FB1CD11", "23er Magnum SE"],
+  ["ST-74A188FA", "23er Magnum SE T"],
+  ["ST-A01ACFAB", "27er Magnum SE"]
+ ]
+ const clean=v=>norm(v).replace(/[^a-z0-9]/g,'')
+ const local=items.filter(x=>shelfOf(x)===shelves.indexOf(place))
+ const fresh=entries.filter(([id,name])=>!get(id)&&!logs.some(y=>y.id===id)&&!local.some(x=>clean(x.name)===clean(name)||clean(x.name+' '+(x.size||''))===clean(name)))
+ .map(([id,name])=>({id,name,area:1,kind:place,shelf:place,place,size:'Packung',qty:null,min:0,photo:'',notes:'',color:'',material:''}))
+ return saveInitialRows(key,fresh)
+}
 async function seedLager(){
  const key='lagerFlensburgV2',place='Lager'
  if(await read(key))return true
@@ -9350,7 +9401,7 @@ async function start(){
  if(cache?.rows){shopRows=cache.rows;shopStatus='Gespeichert am '+cache.stamp}
  if(!await read('catalog1')){seed();if(!await save(items))return}
  if(!await read('shopStock20261214')){const imported=importShopStock();if(imported&&!await save(imported))return;await new Promise((ok,no)=>{const t=db.transaction('data','readwrite');t.objectStore('data').put(true,'shopStock20261214');t.oncomplete=ok;t.onabort=no})}
- if(!await seedCabinet()||!await seedRightDisplay()||!await seedLeftDisplay()||!await seedTriangle()||!await seedLowerRight()||!await seedUpperRight()||!await seedLowerLeft()||!await seedUpperLeft()||!await seedLager())return
+ if(!await seedCabinet()||!await seedRightDisplay()||!await seedLeftDisplay()||!await seedTriangle()||!await seedLowerRight()||!await seedUpperRight()||!await seedLowerLeft()||!await seedUpperLeft()||!await seedLager()||!await seedNeedles())return
  render();route()}
 }
 async function save(next,events=logs){
@@ -9582,7 +9633,7 @@ function detail(id,notice=""){
  for(let i=0;i<n;i++)for(let j=0;j<n;j++)if(qr.isDark(i,j))ctx.fillRect((j+4)*8,(i+4)*8,8,8)
 }
 function hosted(){return /^https?:/.test(location.protocol)&&location.href.split('#')[0].length<180}
-function route(){if(location.hash==='#lager'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(shelves.indexOf('Lager'));return}if(location.hash==='#piercing-dreieck'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(shelves.indexOf('Piercing Dreieck'));return}if(location.hash==='#vitrine-links'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(shelves.indexOf('Hängende Vitrine links'));return}if(location.hash==='#setzkasten-links-oben'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(shelves.indexOf('Setzkasten links oben'));return}if(location.hash==='#setzkasten-links-unten'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(shelves.indexOf('Setzkasten links unten'));return}if(location.hash==='#setzkasten-rechts-oben'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(shelves.indexOf('Setzkasten rechts oben'));return}if(location.hash==='#setzkasten-rechts-unten'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(shelves.indexOf('Setzkasten rechts unten'));return}if(location.hash==='#vitrine-rechts'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(shelves.indexOf('Hängende Vitrine rechts'));return}if(location.hash==='#tattoo-fashion'){history.replaceState(null,'',location.href.split('#')[0]);choose(1);return}if(location.hash==='#drehschrank'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(3);return}if(location.hash==="#shop"){history.replaceState(null,"",location.href.split("#")[0]);switchShop(true);return}if(location.hash){currentGroup=null;const id=location.hash.slice(1);history.replaceState(null,'',location.href.split('#')[0]);detail(id)}}
+function route(){if(location.hash==='#nadeln'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(shelves.indexOf('Nadeln'));return}if(location.hash==='#lager'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(shelves.indexOf('Lager'));return}if(location.hash==='#piercing-dreieck'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(shelves.indexOf('Piercing Dreieck'));return}if(location.hash==='#vitrine-links'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(shelves.indexOf('Hängende Vitrine links'));return}if(location.hash==='#setzkasten-links-oben'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(shelves.indexOf('Setzkasten links oben'));return}if(location.hash==='#setzkasten-links-unten'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(shelves.indexOf('Setzkasten links unten'));return}if(location.hash==='#setzkasten-rechts-oben'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(shelves.indexOf('Setzkasten rechts oben'));return}if(location.hash==='#setzkasten-rechts-unten'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(shelves.indexOf('Setzkasten rechts unten'));return}if(location.hash==='#vitrine-rechts'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(shelves.indexOf('Hängende Vitrine rechts'));return}if(location.hash==='#tattoo-fashion'){history.replaceState(null,'',location.href.split('#')[0]);choose(1);return}if(location.hash==='#drehschrank'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(3);return}if(location.hash==="#shop"){history.replaceState(null,"",location.href.split("#")[0]);switchShop(true);return}if(location.hash){currentGroup=null;const id=location.hash.slice(1);history.replaceState(null,'',location.href.split('#')[0]);detail(id)}}
 window.onhashchange=route
 document.addEventListener('visibilitychange',async()=>{
  if(!db||document.hidden||modal.open)return
