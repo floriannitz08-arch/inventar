@@ -195,14 +195,13 @@ video{width:100%;max-height:40vh}
 #areas .fashionSections small{color:#aaa69b;font-size:12px;font-weight:400}
 @media(max-width:1050px){.fashionSections{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:6px 4px 0}}
 @media(max-width:520px){#areas .fashionSections button{flex-direction:column;justify-content:center;padding:8px 2px}}
-#areas .allFashion{font-size:12px;color:#b9b4a9;text-align:left;width:100%}
 .cabinets{display:grid;gap:4px;padding-left:8px}
 #areas .cabinets button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:9px 10px;gap:4px;line-height:1.35;white-space:normal}
 #areas .cabinets small{font-size:12px;color:#aaa69b}
 #areas .cabinets .active small{color:var(--gold)}
 @media(max-width:1050px){
  #fashionMenu{grid-column:1/-1;grid-row:2;border:1px solid #433722;border-radius:14px;margin:0;padding:7px;background:#0d0c0a}
- #areas .branch,#areas .allFashion{background:none;border:none}
+ #areas .branch{background:none;border:none}
  .cabinets{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;padding:0 4px}
 }
 @media(max-width:730px){
@@ -9583,7 +9582,7 @@ function fashionMenu(){
  return `<div id="fashionMenu"><button class="branch" aria-expanded="${piercingOpen}" onclick="togglePiercings()">${icon('ring')}Piercings${icon('next')}</button>
  ${piercingOpen?'<div class="cabinets">'+[3,10,4,5,6,7,8,9].map(locationButton).join('')+'</div>':''}
  <div class="fashionSections">${fashionSections.map(label=>locationButton(shelves.indexOf(label))).join('')}</div>
- <button class="allFashion" onclick="choose(1)">Alle Artikel von Tattoo Fashion</button></div>`
+ </div>`
 }
 function cabinetBar(el){
  el.hidden=shelf<0||shelf>3
