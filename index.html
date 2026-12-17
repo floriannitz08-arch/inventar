@@ -9620,7 +9620,7 @@ function render(){
  const counts=areas.map((a,i)=>items.filter(x=>x.area===i).length)
  $('areas').innerHTML=areas.map((a,i)=>!i?'':`<button aria-pressed="${area===i}" class="${i===area?'active':''}" onclick="${i===1?'toggleFashion()':'choose('+i+')'}" ${i===1?'aria-expanded="'+(area===1&&fashionOpen)+'"':''}>${icon(['all','ink','ring','coffee','book','user'][i])}${a}<b>${counts[i]}</b>${i===1?icon('next'):''}</button>${i===1&&area===1&&fashionOpen?fashionMenu():''}`).join('')
  $('mobileArea').innerHTML=areas.map((a,i)=>!i?'':`<option value="${i}" ${area===i?'selected':''}>${a} (${counts[i]})</option>`).join('')
- $('printPdf').hidden=!pdfReady||area!==1
+ $('printPdf').hidden=!pdfReady||![1,2].includes(area)
  $('fashionPath').textContent=area===1&&shelf>=0?(isPiercingShelf(shelf)?'Tattoo Fashion  ›  Piercings':'Tattoo Fashion'):''
  shopControls();categoryBar();if(shopMode)return renderShop()
  $('heading').textContent=area===1&&shelf>=0?placeFor(shelf):area?areas[area]:'Alle Artikel'
@@ -9777,7 +9777,7 @@ function printRows(section){
   return {x,info,place:placeFor(i)||x.place||''}
  }).sort((a,b)=>(section==='Piercings'?a.place.localeCompare(b.place,'de'):0)||a.x.name.localeCompare(b.x.name,'de',{numeric:true})||a.info.localeCompare(b.info,'de',{numeric:true}))
 }
-function inventoryPdf(section,rows){
+function inventoryPdf(section,rows,igp=false,fromBackup=false){
  // A4, coordinates measured from the top edge. Keep the PDF streams ASCII.
  const ctx=document.createElement('canvas').getContext('2d')
  const cp='€?‚ƒ„…†‡ˆ‰Š‹Œ?Ž??‘’“”•–—˜™š›œ?žŸ'
@@ -9806,9 +9806,10 @@ function inventoryPdf(section,rows){
  let used=0
  rows.forEach(({x,info},i)=>{
   const title=wrap(x.name,171,10,true),details=wrap(info,129,9,false)
-  const h=Math.max(32,9+Math.max(title.length*12+10,details.length*11))
+  const ids=wrap(x.id,171,8,false)
+  const h=Math.max(32,9+Math.max(title.length*12+ids.length*10,details.length*11))
   if(used+h>650){pages.push([]);used=0}
-  pages[pages.length-1].push({x,i,title,details,h})
+  pages[pages.length-1].push({x,i,title,details,ids,h})
   used+=h
  })
  const objects=['','<< /Type /Catalog /Pages 2 0 R >>','',...['Helvetica','Helvetica-Bold'].map(font=>'<< /Type /Font /Subtype /Type1 /BaseFont /'+font+' /Encoding /WinAnsiEncoding >>')]
@@ -9818,9 +9819,9 @@ function inventoryPdf(section,rows){
   const ink='0.1 0.1 0.1',gold='0.52 0.35 0.10',grey='0.32 0.33 0.34'
   function textAt(v,x,y,size=10,b=false,color=ink){stream+=color+' rg BT /F'+(b?2:1)+' '+size+' Tf '+x+' '+(842-y)+' Td <'+hex(v)+'> Tj ET\n'}
   function line(a,b,c,d,col='0.77 0.77 0.74',width=0.5){stream+=col+' RG '+width+' w '+a+' '+(842-b)+' m '+c+' '+(842-d)+' l S\n'}
-  textAt('TATTOO FASHION   /   INVENTUR',32,36,10,true,gold)
-  textAt('Stand  '+date,465,36,10)
-  textAt(section,32,68,24,true)
+  textAt(igp?'I GOT PIERCINGS   /   INVENTUR':'TATTOO FASHION   /   INVENTUR',32,36,10,true,gold)
+  textAt((fromBackup?'Druck  ':'Stand  ')+date,465,36,10)
+  textAt(section,32,68,section.length>27?17:24,true)
   textAt(rows.length+' Positionen',464,66,10,true)
   textAt('Gezählt von',32,95,10);line(94,97,299,97,grey)
   textAt('Datum',334,95);line(372,97,563,97,grey)
@@ -9834,14 +9835,14 @@ function inventoryPdf(section,rows){
    const h=r.h+Math.min(11,Math.floor(space/batch.length))
    textAt(r.i+1,37,y+16,9,false,grey)
    r.title.forEach((v,j)=>textAt(v,66,y+13+12*j,10,true))
-   textAt(r.x.id,66,y+12+r.title.length*12,8,false,grey)
+   r.ids.forEach((v,j)=>textAt(v,66,y+12+r.title.length*12+j*10,8,false,grey))
    r.details.forEach((v,j)=>textAt(v,255,y+16+11*j,9))
    textAt(r.x.qty===null?'offen':r.x.qty,398,y+17,10,r.x.qty!==null)
    y+=h;line(32,y,563,y)
   }
   cols.forEach(x=>line(x,136,x,y))
   line(32,797,563,797,gold)
-  textAt('Bestand laut App auf diesem Gerät   ·   offen = noch nicht gezählt',32,814,9,false,grey)
+  textAt((fromBackup?'Bestand laut Sicherung':'Bestand laut App auf diesem Gerät')+'   ·   offen = noch nicht gezählt',32,814,9,false,grey)
   textAt('Seite '+(p+1)+' / '+pages.length,504,814,9,true)
   const id=objects.length
   kids.push(id+' 0 R')
@@ -9856,7 +9857,42 @@ function inventoryPdf(section,rows){
  return new Blob([pdf,xref+'trailer\n<< /Size '+objects.length+' /Root 1 0 R >>\nstartxref\n'+pdf.length+'\n%%EOF\n'],{type:'application/pdf'})
 }
 let pdfLinks=[],pdfReady=false
+function igpPrint(source=items,fromBackup=false){
+ pdfLinks.forEach(url=>URL.revokeObjectURL(url))
+ pdfLinks=[]
+ const rows=source.filter(x=>x.area===2).map(x=>{
+  const cat=inventoryType(x)
+  const p=shopBySlug(x.shop),choice=p?.choices?.find(c=>c.id===x.variant)
+  const ball=choice?.attrs?.['Ball size']
+  const info=[x.size,ball&&!String(x.size).includes(ball)?'Kugel '+ball:'',x.color,x.material,x.place,choice?.sku||p?.sku].filter(Boolean).join(' · ')
+  return {x,cat,info}
+ }).sort((a,b)=>inventoryCategories.indexOf(a.cat)-inventoryCategories.indexOf(b.cat)||a.x.name.localeCompare(b.x.name,'de',{numeric:true})||a.info.localeCompare(b.info,'de',{numeric:true}))
+ const lists=['Gesamtliste',...inventoryCategories].map((label,i)=>{
+  const sub=i?rows.filter(r=>r.cat===label):rows
+  if(!sub.length)return ''
+  const url=URL.createObjectURL(inventoryPdf(label,sub,true,fromBackup))
+  pdfLinks.push(url)
+  const file='IGP-'+label.replace(/ · /g,'-').replace(/ /g,'-')+'.pdf'
+  return `<div class="pdfRow"><div><b>${label}</b><small>${sub.length} Positionen</small></div><a href="${url}" target="_blank" rel="noopener" aria-label="${label} als PDF öffnen">PDF öffnen</a><a href="${url}" download="${file}" aria-label="${label} herunterladen">Speichern</a></div>`
+ }).join('')
+ show('I Got Piercings · PDF',`<p><b>${fromBackup?'Bestand aus der Sicherung':'Lokaler Bestand auf diesem Gerät'}</b><br>Alle Varianten, unabhängig vom Suchfilter. Auf dem iPad „PDF öffnen“ und dann „Teilen“ und „Drucken“ wählen.</p>
+ <details><summary style="cursor:pointer;color:var(--gold);padding:10px 0">Bestand der PIN-App drucken</summary><p>In der Studio-App unter „Datensicherung“ die aktuelle Sicherung herunterladen und hier auswählen. Die Datei wird nur zum Drucken auf diesem Gerät gelesen. Es werden keine Bestände geändert.</p><label>JSON-Sicherung auswählen<input type="file" id="igpBackup" accept=".json,application/json"></label></details>
+ ${fromBackup?'<button onclick="igpPrint()">Zurück zum lokalen Bestand</button>':''}
+ ${lists||'<p>Keine IGP-Artikel vorhanden.</p>'}`)
+ $('igpBackup').onchange=async e=>{
+  const file=e.target.files[0]
+  if(!file)return
+  try{
+   const b=JSON.parse(await file.text())
+   if(b.version!==1||!Array.isArray(b.items))throw Error()
+   const data=b.items.filter(x=>x.area===2)
+   if(!data.length||!data.every(x=>typeof x.name==='string'&&typeof x.id==='string'&&(x.qty===null||Number.isSafeInteger(x.qty)&&x.qty>=0)&&['id','name','size','color','material','place','kind'].every(k=>x[k]==null||typeof x[k]==='string'&&x[k].length<=200)))throw Error()
+   if(modal.open&&e.target.isConnected)igpPrint(data,true)
+  }catch{alert('Bitte eine gültige Studio-Sicherung mit IGP-Artikeln auswählen.')}
+ }
+}
 function printMenu(){
+ if(area===2)return igpPrint()
  pdfLinks.forEach(url=>URL.revokeObjectURL(url))
  pdfLinks=[]
  show('PDF drucken','<p>Komplette Zähllisten für Tattoo Fashion mit dem Bestand auf diesem Gerät. Suchfilter werden ignoriert.</p>'+pdfSections.map(section=>{
@@ -9885,7 +9921,7 @@ function phoneTransfer(){
   setTimeout(()=>window.removeEventListener('message',ready),180000)
  }
 }
-function route(){if(location.hash==='#uebertragen'){history.replaceState(null,'',location.pathname);phoneTransfer();return}if(location.hash==='#sicherung'){history.replaceState(null,'',location.pathname);backup();return}if(location.hash==='#pdf'){history.replaceState(null,'',location.href.split('#')[0]);choose(1);printMenu();return}if(location.hash==='#rock-cafe'){history.replaceState(null,'',location.href.split('#')[0]);choose(3);return}if(location.hash==='#farbe'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(shelves.indexOf('Farbe'));return}if(location.hash==='#nadeln'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(shelves.indexOf('Nadeln'));return}if(location.hash==='#lager'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(shelves.indexOf('Lager'));return}if(location.hash==='#piercing-dreieck'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(shelves.indexOf('Piercing Dreieck'));return}if(location.hash==='#vitrine-links'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(shelves.indexOf('Hängende Vitrine links'));return}if(location.hash==='#setzkasten-links-oben'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(shelves.indexOf('Setzkasten links oben'));return}if(location.hash==='#setzkasten-links-unten'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(shelves.indexOf('Setzkasten links unten'));return}if(location.hash==='#setzkasten-rechts-oben'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(shelves.indexOf('Setzkasten rechts oben'));return}if(location.hash==='#setzkasten-rechts-unten'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(shelves.indexOf('Setzkasten rechts unten'));return}if(location.hash==='#vitrine-rechts'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(shelves.indexOf('Hängende Vitrine rechts'));return}if(location.hash==='#tattoo-fashion'){history.replaceState(null,'',location.href.split('#')[0]);choose(1);return}if(location.hash==='#drehschrank'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(3);return}if(location.hash==="#shop"){history.replaceState(null,"",location.href.split("#")[0]);switchShop(true);return}if(location.hash){currentGroup=null;const id=location.hash.slice(1);history.replaceState(null,'',location.href.split('#')[0]);detail(id)}}
+function route(){if(location.hash==='#igp-pdf'){history.replaceState(null,'',location.href.split('#')[0]);choose(2);printMenu();return}if(location.hash==='#uebertragen'){history.replaceState(null,'',location.pathname);phoneTransfer();return}if(location.hash==='#sicherung'){history.replaceState(null,'',location.pathname);backup();return}if(location.hash==='#pdf'){history.replaceState(null,'',location.href.split('#')[0]);choose(1);printMenu();return}if(location.hash==='#rock-cafe'){history.replaceState(null,'',location.href.split('#')[0]);choose(3);return}if(location.hash==='#farbe'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(shelves.indexOf('Farbe'));return}if(location.hash==='#nadeln'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(shelves.indexOf('Nadeln'));return}if(location.hash==='#lager'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(shelves.indexOf('Lager'));return}if(location.hash==='#piercing-dreieck'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(shelves.indexOf('Piercing Dreieck'));return}if(location.hash==='#vitrine-links'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(shelves.indexOf('Hängende Vitrine links'));return}if(location.hash==='#setzkasten-links-oben'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(shelves.indexOf('Setzkasten links oben'));return}if(location.hash==='#setzkasten-links-unten'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(shelves.indexOf('Setzkasten links unten'));return}if(location.hash==='#setzkasten-rechts-oben'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(shelves.indexOf('Setzkasten rechts oben'));return}if(location.hash==='#setzkasten-rechts-unten'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(shelves.indexOf('Setzkasten rechts unten'));return}if(location.hash==='#vitrine-rechts'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(shelves.indexOf('Hängende Vitrine rechts'));return}if(location.hash==='#tattoo-fashion'){history.replaceState(null,'',location.href.split('#')[0]);choose(1);return}if(location.hash==='#drehschrank'){history.replaceState(null,'',location.href.split('#')[0]);chooseShelf(3);return}if(location.hash==="#shop"){history.replaceState(null,"",location.href.split("#")[0]);switchShop(true);return}if(location.hash){currentGroup=null;const id=location.hash.slice(1);history.replaceState(null,'',location.href.split('#')[0]);detail(id)}}
 window.onhashchange=route
 document.addEventListener('visibilitychange',async()=>{
  if(!db||document.hidden||modal.open)return
